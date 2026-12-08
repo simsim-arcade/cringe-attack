@@ -700,9 +700,10 @@ function loop(now){
   if(camFollow&&state!=='menu'){
     // 얼굴 정면 쪽(수평 방향)으로 카메라가 천천히 돌아감. 넘어져서 얼굴이 위/아래를 보면 마지막 방향 유지
     const fx=faceFwd.x,fz=faceFwd.z;if(fx*fx+fz*fz>.08){let a=Math.atan2(fx,fz);a=clamp(a,-1.2,1.2);let d=a-camAng.y;camAng.y+=d*Math.min(1,dt*2.5)}
-    const hp=P[I.H].p,near=dist*.62;
-    const want=new V3(hp.x+Math.sin(camAng.y)*near,Math.max(1.1,hp.y+.55),hp.z+Math.cos(camAng.y)*near);
-    camPos.lerp(want,Math.min(1,dt*3));camLook.lerp(new V3(hp.x,hp.y-.15,hp.z),Math.min(1,dt*5));
+    // 거리·높이는 고정 카메라와 같고, 보는 방향만 얼굴 정면 쪽으로 돌아감
+    const hp=P[I.H].p,cx=tg.x,cz=P[I.P].p.z*.6;
+    const want=new V3(cx+Math.sin(camAng.y)*dist,1.75,cz+Math.cos(camAng.y)*dist);
+    camPos.lerp(want,Math.min(1,dt*3));camLook.lerp(new V3(cx,.85,cz),Math.min(1,dt*5));
   }else{camAng.y+=(0-camAng.y)*Math.min(1,dt*3);camPos.lerp(new V3(tg.x,1.75,dist),Math.min(1,dt*4));camLook.lerp(tg,Math.min(1,dt*5))}
   cam.position.set(camPos.x+Math.sin(now*.05)*camShake,camPos.y+Math.cos(now*.06)*camShake,camPos.z);cam.lookAt(camLook);
   R.render(scene,cam);vx.drawImage(glc,0,0);drawHUD(dt);
