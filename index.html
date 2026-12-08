@@ -586,7 +586,15 @@ function animTool(obj,from,to,dir,_,dur){obj.visible=true;obj.position.copy(from
 
 /* ---------- 입력 ---------- */
 const ray=new THREE.Raycaster(), mv=new THREE.Vector2();
+// 핀치(두 손가락) / 마우스 휠 줌. 두 번째 손가락부터는 공격 안 함
+let camZoom=1;const ZMIN=.45,ZMAX=1.25;const ptrs=new Map();let pinch0=0,zoom0=1;
+const pdist=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+view.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2&&pinch0>0)camZoom=clamp(zoom0*pinch0/Math.max(10,pdist()),ZMIN,ZMAX)});
+const ptrUp=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0};
+view.addEventListener('pointerup',ptrUp);view.addEventListener('pointercancel',ptrUp);
+view.addEventListener('wheel',e=>{e.preventDefault();camZoom=clamp(camZoom*Math.exp(e.deltaY*.0015),ZMIN,ZMAX)},{passive:false});
 view.addEventListener('pointerdown',e=>{
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size>=2){pinch0=pdist();zoom0=camZoom;return}
   if(state!=='play')return;const r=view.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
   if(tool==='trip'){doTrip();return}
   const hit=ray.intersectObjects(hitMeshes,false)[0];
@@ -710,15 +718,18 @@ function loop(now){
   while(acc>=DT){step();acc-=DT}
   syncMeshes();
   const tg=new V3(P[I.P].p.x*.6,.85,0);camShake*=Math.pow(.01,dt);
-  const dist=innerWidth/innerHeight<.75?5.6:5;
+  const dist=(innerWidth/innerHeight<.75?5.6:5)*camZoom;
+  // 줌인할수록 카메라가 머리 높이로 내려가며 얼굴을 봄
+  const zk=clamp((1-camZoom)/(1-ZMIN),0,1),hy=P[I.H].p.y,camY=1.75+(hy+.1-1.75)*zk,lookY=.85+(hy-.85)*zk;
   if(camFollow&&state!=='menu'){
     // 얼굴 정면 쪽(수평 방향)으로 카메라가 천천히 돌아감. 넘어져서 얼굴이 위/아래를 보면 마지막 방향 유지
     const fx=faceFwd.x,fz=faceFwd.z;if(fx*fx+fz*fz>.08){let a=Math.atan2(fx,fz);a=clamp(a,-1.2,1.2);let d=a-camAng.y;camAng.y+=d*Math.min(1,dt*2.5)}
     // 거리·높이는 고정 카메라와 같고, 보는 방향만 얼굴 정면 쪽으로 돌아감
     const hp=P[I.H].p,cx=tg.x,cz=P[I.P].p.z*.6;
-    const want=new V3(cx+Math.sin(camAng.y)*dist,1.75,cz+Math.cos(camAng.y)*dist);
-    camPos.lerp(want,Math.min(1,dt*3));camLook.lerp(new V3(cx,.85,cz),Math.min(1,dt*5));
-  }else{camAng.y+=(0-camAng.y)*Math.min(1,dt*3);camPos.lerp(new V3(tg.x,1.75,dist),Math.min(1,dt*4));camLook.lerp(tg,Math.min(1,dt*5))}
+    const lx=cx+(hp.x-cx)*zk,lz=cz+(hp.z-cz)*zk;
+    const want=new V3(lx+Math.sin(camAng.y)*dist,camY,lz+Math.cos(camAng.y)*dist);
+    camPos.lerp(want,Math.min(1,dt*3));camLook.lerp(new V3(lx,lookY,lz),Math.min(1,dt*5));
+  }else{camAng.y+=(0-camAng.y)*Math.min(1,dt*3);const hx=P[I.H].p.x,lx=tg.x+(hx-tg.x)*zk;camPos.lerp(new V3(lx,camY,dist),Math.min(1,dt*4));camLook.lerp(new V3(lx,lookY,0),Math.min(1,dt*5))}
   cam.position.set(camPos.x+Math.sin(now*.05)*camShake,camPos.y+Math.cos(now*.06)*camShake,camPos.z);cam.lookAt(camLook);
   R.render(scene,cam);vx.drawImage(glc,0,0);drawHUD(dt);
   requestAnimationFrame(loop);
