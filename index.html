@@ -29,7 +29,7 @@ h1{font:44px/1.05 'Black Han Sans',sans-serif;margin:4px 0 6px;letter-spacing:-1
 h1 b{color:var(--r);font-weight:400}
 .sub{margin:0 0 14px;color:#555;font-size:17px}
 .face{width:116px;height:157px;margin:6px auto 10px;border-radius:50%;background:#f2c9a0 center/cover;border:3px solid #222;overflow:hidden}
-.face canvas{width:100%;height:100%}
+.face canvas{display:block;width:100%;height:100%}
 .btn{display:block;width:100%;min-height:52px;margin:8px 0;border:3px solid #222;border-radius:14px;background:#fff;font:19px Jua,sans-serif;color:#222;cursor:pointer;box-shadow:0 4px 0 #222}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #222}
 .btn.go{background:var(--g);color:#fff;font-size:24px}
@@ -171,7 +171,7 @@ function renderFace(ex,force){
 let exprT=0;function setExpr(ex,dur){renderFace(ex);exprT=dur}
 function idleExpr(){return typeof pain==='undefined'||state==='menu'?'normal':pain>=MAXP*.66?'sad2':pain>=MAXP*.33?'sad1':'normal'}
 drawDefaultFace();
-function showFacePrev(){renderFace('normal',true);const p=$('facePrev');p.innerHTML='';p.style.background=skinColor;const c=document.createElement('canvas');c.width=FW;c.height=FH;c.getContext('2d').drawImage(faceCv,0,0);p.appendChild(c)}
+function showFacePrev(ar=FR){renderFace('normal',true);const p=$('facePrev');p.innerHTML='';p.style.height=(116*ar|0)+'px';p.style.background=skinColor;const c=document.createElement('canvas');c.width=FW;c.height=FH;c.getContext('2d').drawImage(faceCv,0,0);p.appendChild(c)}
 showFacePrev();
 
 let img=null, crop={cx:.5,cy:.45,r:.25,ar:FR}, kp=null, kpSet=false;
@@ -227,7 +227,7 @@ $('cropOk').onclick=()=>{
   const px=c.getImageData(FW*.3,FH*.55,FW*.4,FH*.18).data;let r=0,gg=0,b=0,n=0;
   for(let i=0;i<px.length;i+=4){if(px[i+3]<200)continue;r+=px[i];gg+=px[i+1];b+=px[i+2];n++}
   if(n)skinColor=`rgb(${r/n|0},${gg/n|0},${b/n|0})`;
-  hasPhoto=true;setFaceUV(crop.ar);showFacePrev();$('cropScr').classList.add('hide');
+  hasPhoto=true;setFaceUV(crop.ar);showFacePrev(crop.ar);$('cropScr').classList.add('hide');
 };
 
 /* ================= 소리 ================= */
