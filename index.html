@@ -259,7 +259,7 @@ function mixG(E){const g=gloom(),o={};for(const k in EXPR.normal)o[k]=Math.max(E
 let faceDirty=false,faceLast=0;const FACE_MS=MOBILE?50:25;// 얼굴 다시 그리는 최소 간격(ms)
 function tickFace(dt){for(const k in tgtP){const v=curP[k]+(tgtP[k]-curP[k])*Math.min(1,dt*14);const nv=Math.abs(v-curP[k])>.004?v:tgtP[k];if(nv!==curP[k]){curP[k]=nv;faceDirty=true}}
   const now=performance.now();if(faceDirty&&now-faceLast>=FACE_MS){faceDirty=false;faceLast=now;drawWarped(curP)}}
-let exprT=0;function setExpr(ex,dur){renderFace(ex);exprT=dur}
+let exprT=0;function setExpr(ex,dur){if((state==='ko'||state==='end')&&ex!=='cry')return;renderFace(ex);exprT=dur}// KO 뒤엔 우는 얼굴 고정
 
 drawDefaultFace();
 function showFacePrev(ar=FR){renderFace('normal',true);const p=$('facePrev');p.innerHTML='';p.style.background=skinColor;p.style.width=hasPhoto?'120px':'';p.style.height=hasPhoto?(120*ar|0)+'px':'';const c=document.createElement('canvas');c.width=FW;c.height=FH;c.getContext('2d').drawImage(faceCv,0,0);c.style.objectFit=hasPhoto?'cover':'contain';p.appendChild(c)}
