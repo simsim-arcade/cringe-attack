@@ -50,6 +50,11 @@ input[type=text]{width:100%;min-height:50px;border:3px solid var(--line);border-
 .snd{background:var(--snd);color:var(--y);border-radius:12px;padding:8px 10px;margin:10px 0 4px;font-size:15px;line-height:1.35}
 .credit{font-size:13px;color:var(--dim);margin-top:10px}.photoNote{margin:8px 0 -2px}
 #cropCv{width:100%;aspect-ratio:1;border:3px solid var(--line);border-radius:14px;background:#333;touch-action:none;display:block}
+/* 폰: 카드가 화면보다 길면 위가 잘리지 않고 스크롤, 한/EN 토글 자리 비우기 */
+.scr{align-items:flex-start;padding-top:calc(56px + env(safe-area-inset-top));touch-action:pan-y;-webkit-overflow-scrolling:touch}.scr>.card{margin:auto}
+#cropCv{width:min(100%,48vh);margin:0 auto}
+@media(max-height:720px){h1{font-size:36px;margin:0 0 4px}.sub{font-size:15px;margin-bottom:8px}.face{width:104px;height:104px;margin:2px auto 6px}
+ .card{padding:16px 16px}.btn{min-height:46px;margin:6px 0;font-size:18px}.snd{margin:8px 0 2px;padding:6px 10px;font-size:14px}.note{font-size:13px}}
 label.sl{display:block;text-align:left;font-size:15px;margin-top:6px}label.sl small{color:var(--dim);font-size:13px;margin-left:6px}
 input[type=range]{width:100%;accent-color:var(--g);height:36px}
 video{width:100%;max-height:46vh;border:3px solid var(--line);border-radius:14px;background:#000;display:block}
