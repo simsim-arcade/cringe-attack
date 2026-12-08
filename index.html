@@ -130,7 +130,7 @@ function drawDefaultFace(){
   skinColor='#f2c9a0';hasPhoto=false;feats={le:{x:140,y:240},re:{x:260,y:240},mo:{x:200,y:362}};renderFace('normal',true);
 }
 const EXPR={normal:{s:0,b:0,u:0,c:0,w:0,o:0,p:0,f:0},sad1:{s:.2,b:0,u:.7,c:.7,w:0,o:0,p:.3,f:.1},sad2:{s:.65,b:0,u:1,c:1,w:.2,o:0,p:.7,f:.35},
-  ouch:{s:1,b:1,u:0,c:.5,w:.8,o:.35,p:0,f:.4},dizzy:{s:.55,b:.4,u:.4,c:.3,w:.2,o:.6,p:0,f:.25},cry:{s:1,b:0,u:1.1,c:1.2,w:.5,o:.3,p:.9,f:.5}};
+  ouch:{s:1,b:1,u:0,c:.8,w:.8,o:.35,p:0,f:.4},dizzy:{s:.55,b:.4,u:.4,c:.5,w:.2,o:.6,p:0,f:.25},cry:{s:1,b:0,u:1.1,c:1.2,w:.5,o:.3,p:.9,f:.5}};
 let curP={...EXPR.normal}, tgtP={...EXPR.normal}, curExprName='normal';
 const GX=28,GY=38;
 function bump(x,y,cx,cy,rx,ry){const q=((x-cx)/rx)**2+((y-cy)/ry)**2;return q>=1?0:(1-q)*(1-q)}
@@ -144,7 +144,9 @@ function disp(x,y,P){
     dy-=d*.1*P.u*bump(x,y,e.x+inw*d*.16,e.y-d*.34,d*.22,d*.16);dy+=d*.04*P.u*bump(x,y,e.x-inw*d*.2,e.y-d*.36,d*.18,d*.15);
   }
   dy-=d*.04*P.s*bump(x,y,mid,(le.y+re.y)/2+d*.15,d*.25,d*.2);
-  for(const sg of [-1,1]){const cx=mo.x+sg*d*.32;const k=bump(x,y,cx,mo.y-d*.02,d*.34,d*.3);dy+=d*.2*P.c*k;dx+=sg*d*.08*P.w*k}
+  {const ax=Math.abs(x-mo.x)/(d*.46), vy=(y-mo.y)/(d*.32), v=Math.abs(vy)>=1?0:(1-vy*vy)**2;
+    const sh=ax<=1?ax*ax:ax<1.5?1-(ax-1)/.5:0;dy+=v*P.c*(d*.34*sh-d*.06*(1-Math.min(ax,1)));
+    const k2=ax<1.5?(ax<=1?ax:1-(ax-1)/.5):0;dx+=Math.sign(x-mo.x)*d*.06*P.w*k2*v}
   const mk=plat(x,y,mo.x,mo.y,d*.42,d*.3);dy+=(y-mo.y)*.7*P.o*mk;
   dy-=d*.08*P.p*bump(x,y,mo.x,mo.y+d*.3,d*.32,d*.22);
   const top=Math.min(le.y,re.y)-d*.5, m=clamp((y-top)/(d*.12),0,1);
@@ -177,7 +179,7 @@ function tickFace(dt){let ch=0;for(const k in tgtP){const v=curP[k]+(tgtP[k]-cur
 let exprT=0;function setExpr(ex,dur){renderFace(ex);exprT=dur}
 function idleExpr(){return typeof pain==='undefined'||state==='menu'?'normal':pain>=MAXP*.66?'sad2':pain>=MAXP*.33?'sad1':'normal'}
 drawDefaultFace();
-function showFacePrev(ar=FR){renderFace('normal',true);const p=$('facePrev');p.innerHTML='';p.style.background=skinColor;const c=document.createElement('canvas');c.width=FW;c.height=FH;c.getContext('2d').drawImage(faceCv,0,0);p.appendChild(c)}
+function showFacePrev(ar=FR){renderFace('normal',true);const p=$('facePrev');p.innerHTML='';p.style.background=skinColor;const c=document.createElement('canvas');c.width=FW;c.height=FH;c.getContext('2d').drawImage(faceCv,0,0);c.style.objectFit=hasPhoto?'cover':'contain';p.appendChild(c)}
 showFacePrev();
 
 let img=null, crop={cx:.5,cy:.45,r:.25,ar:FR}, kp=null, kpSet=false;
