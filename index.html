@@ -461,7 +461,7 @@ function target(n,out){
 }
 function step(){
   const fallen=ch.mode!=='stand';
-  let kMul=ch.mode==='stand'?1:ch.mode==='getup'?clamp(1-ch.modeT/1,0,1)*.9+.05:0;
+  let kMul=ch.mode==='stand'?1:ch.mode==='getup'?clamp(1-ch.modeT/.8,0,1)*.9+.05:0;
   if(ch.stagger>0)kMul*=.3;
   P.forEach((pt,i)=>{const v=tmp.copy(pt.p).sub(pt.o).multiplyScalar(.985);pt.o.copy(pt.p);pt.p.add(v);pt.p.y+=G*DT*DT;
     if(kMul>0){target(i,tmp2);const d=tmp2.sub(pt.p).multiplyScalar(pt.k*kMul);pt.p.add(d);pt.o.addScaledVector(d,.85)}});
@@ -605,8 +605,8 @@ function updateChar(dt){
   if(exprT>0)exprT-=dt;else tgtP=gloom();tickFace(dt);skinMat.color.set(skinColor).lerp(GLOOMC,curP.gl*.18);
   ch.modeT+=dt;ch.stagger=Math.max(0,ch.stagger-dt);ch.hopT=Math.max(0,ch.hopT-dt);ch.holdT=Math.max(0,ch.holdT-dt);ch.squish*=Math.pow(.02,dt);ch.shake=pain>MAXP*.6?1:0;
   bumps.forEach(b=>{b.scale.setScalar(Math.min(1,b.scale.x+dt*4))});
-  if(ch.mode==='fall'&&ch.modeT>2.2&&state==='play'){ch.mode='getup';ch.modeT=0;ch.x=P[I.P].p.x;ch.z=clamp(P[I.P].p.z,-1,1);pushBubble(ouch(),P[I.H].p)}
-  if(ch.mode==='getup'&&ch.modeT>1.1){ch.mode='stand'}
+  if(ch.mode==='fall'&&ch.modeT>1.4&&state==='play'){ch.mode='getup';ch.modeT=0;ch.x=P[I.P].p.x;ch.z=clamp(P[I.P].p.z,-1,1);pushBubble(ouch(),P[I.H].p)}
+  if(ch.mode==='getup'&&ch.modeT>.8){ch.mode='stand'}
   if(ch.mode==='stand'&&state==='play'){
     if(Math.abs(ch.tx-ch.x)<.05){ch.walkT=Math.max(0,ch.walkT-dt*3);if(Math.random()<dt*.6*(1-.6*pain/MAXP)){ch.tx=rnd(-1.4,1.4);ch.speed=rnd(.6,1.1)*(1-.5*pain/MAXP)}}
     else{const d=Math.sign(ch.tx-ch.x);ch.x+=d*Math.min(Math.abs(ch.tx-ch.x),ch.speed*dt);ch.walkT=Math.min(1,ch.walkT+dt*4);ch.phase+=dt*ch.speed*9}
