@@ -140,14 +140,15 @@ function disp(x,y,P){
   for(const e of [le,re]){const inw=Math.sign(mid-e.x)||1;
     const k=plat(x,y,e.x,e.y,d*.42,d*.34);dy+=-(y-e.y)*.88*P.s*k;
     dy-=d*.07*P.s*bump(x,y,e.x,e.y+d*.36,d*.3,d*.2);
-    const bk=bump(x,y,e.x,e.y-d*.36,d*.36,d*.22);dy+=d*.12*P.b*bk;dx+=inw*d*.05*P.b*bk;
-    dy-=d*.13*P.u*bump(x,y,e.x+inw*d*.16,e.y-d*.38,d*.22,d*.2);dy+=d*.04*P.u*bump(x,y,e.x-inw*d*.2,e.y-d*.36,d*.18,d*.15);
+    const bk=bump(x,y,e.x,e.y-d*.34,d*.36,d*.17);dy+=d*.12*P.b*bk;dx+=inw*d*.05*P.b*bk;
+    dy-=d*.1*P.u*bump(x,y,e.x+inw*d*.16,e.y-d*.34,d*.22,d*.16);dy+=d*.04*P.u*bump(x,y,e.x-inw*d*.2,e.y-d*.36,d*.18,d*.15);
   }
   dy-=d*.04*P.s*bump(x,y,mid,(le.y+re.y)/2+d*.15,d*.25,d*.2);
   for(const sg of [-1,1]){const cx=mo.x+sg*d*.32;const k=bump(x,y,cx,mo.y-d*.02,d*.34,d*.3);dy+=d*.2*P.c*k;dx+=sg*d*.08*P.w*k}
   const mk=plat(x,y,mo.x,mo.y,d*.42,d*.3);dy+=(y-mo.y)*.7*P.o*mk;
   dy-=d*.08*P.p*bump(x,y,mo.x,mo.y+d*.3,d*.32,d*.22);
-  return[dx,dy];
+  const top=Math.min(le.y,re.y)-d*.5, m=clamp((y-top)/(d*.12),0,1);
+  return[dx*m,dy*m];
 }
 function tri(c,src,s0,s1,s2,d0,d1,d2){
   const cx=(d0[0]+d1[0]+d2[0])/3,cy=(d0[1]+d1[1]+d2[1])/3,ex=p=>{const vx=p[0]-cx,vy=p[1]-cy,l=Math.hypot(vx,vy)||1;return[p[0]+vx/l*.8,p[1]+vy/l*.8]};
