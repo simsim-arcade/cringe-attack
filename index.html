@@ -185,7 +185,8 @@ function drawDefaultFace(){
 const EXPR={normal:{s:0,b:0,u:0,c:0,w:0,o:0,p:0,f:0,g:0,n:0,gl:0,cl:0},sad1:{s:.2,b:0,u:.7,c:.7,w:0,o:0,p:.3,f:.1,g:.35,n:0,cl:.35},sad2:{s:.65,b:0,u:1,c:1,w:.2,o:0,p:.7,f:.35,g:.6,n:.4,cl:.7},
   ouch:{s:1,b:1,u:0,c:.8,w:.6,o:0,p:.3,f:.4,g:1,n:1,cl:1},dizzy:{s:.55,b:.4,u:.4,c:.5,w:.2,o:.6,p:0,f:.25,g:.4,n:.3},cry:{s:1,b:0,u:1.1,c:1.2,w:.5,o:0,p:.9,f:.5,g:.9,n:.8,cl:.85}};
 let curP={...EXPR.normal}, tgtP={...EXPR.normal}, curExprName='normal';
-const GX=28,GY=38;
+const MOBILE=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);
+const GX=MOBILE?16:22,GY=MOBILE?22:30;// 얼굴 휘는 격자(작을수록 가벼움)
 function noseOf(F){const mx=(F.le.x+F.re.x)/2,my=(F.le.y+F.re.y)/2;return{x:mx+(F.mo.x-mx)*.62,y:my+(F.mo.y-my)*.62}}
 function bump(x,y,cx,cy,rx,ry){const q=((x-cx)/rx)**2+((y-cy)/ry)**2;return q>=1?0:(1-q)*(1-q)}
 function plat(x,y,cx,cy,rx,ry){const q=((x-cx)/rx)**2+((y-cy)/ry)**2;return q>=1?0:(1-q*q)**2}
@@ -217,7 +218,9 @@ function tri(c,src,s0,s1,s2,d0,d1,d2){
   const x0=s0[0],y0=s0[1],x1=s1[0],y1=s1[1],x2=s2[0],y2=s2[1],den=(x1-x0)*(y2-y0)-(x2-x0)*(y1-y0);
   const m11=((d1[0]-d0[0])*(y2-y0)-(d2[0]-d0[0])*(y1-y0))/den,m12=((d1[1]-d0[1])*(y2-y0)-(d2[1]-d0[1])*(y1-y0))/den,
         m21=((d2[0]-d0[0])*(x1-x0)-(d1[0]-d0[0])*(x2-x0))/den,m22=((d2[1]-d0[1])*(x1-x0)-(d1[1]-d0[1])*(x2-x0))/den;
-  c.setTransform(m11,m12,m21,m22,d0[0]-m11*x0-m21*y0,d0[1]-m12*x0-m22*y0);c.drawImage(src,0,0);c.restore();
+  c.setTransform(m11,m12,m21,m22,d0[0]-m11*x0-m21*y0,d0[1]-m12*x0-m22*y0);
+  const bx=Math.max(0,Math.min(x0,x1,x2)-2|0),by=Math.max(0,Math.min(y0,y1,y2)-2|0),bw=Math.min(src.width,Math.max(x0,x1,x2)+3)-bx,bh=Math.min(src.height,Math.max(y0,y1,y2)+3)-by;
+  if(bw>0&&bh>0)c.drawImage(src,bx,by,bw,bh,bx,by,bw,bh);c.restore();
 }
 function drawWarped(P){
   const c=faceCv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,FW,FH);
@@ -250,7 +253,9 @@ function gloom(){const t=(state==='play'||state==='ko'||state==='end')?pain/MAXP
   const [t0,A]=K[i],[t1,B]=K[i+1],k=clamp((t-t0)/(t1-t0),0,1)*(i===2?.6:1),o={};for(const key in EXPR.normal)o[key]=(A[key]||0)+((B[key]||0)-(A[key]||0))*k;o.o=Math.min(o.o,.1);o.gl=t;return o}
 function renderFace(ex,force){curExprName=ex;tgtP=ex==='normal'?{...EXPR.normal}:mixG(EXPR[ex]);if(force){curP={...tgtP};drawWarped(curP)}}
 function mixG(E){const g=gloom(),o={};for(const k in EXPR.normal)o[k]=Math.max(E[k]||0,g[k]||0);return o}
-function tickFace(dt){let ch=0;for(const k in tgtP){const v=curP[k]+(tgtP[k]-curP[k])*Math.min(1,dt*14);if(Math.abs(v-curP[k])>.004){curP[k]=v;ch=1}else curP[k]=tgtP[k]}if(ch)drawWarped(curP)}
+let faceDirty=false,faceLast=0;const FACE_MS=MOBILE?50:25;// 얼굴 다시 그리는 최소 간격(ms)
+function tickFace(dt){for(const k in tgtP){const v=curP[k]+(tgtP[k]-curP[k])*Math.min(1,dt*14);const nv=Math.abs(v-curP[k])>.004?v:tgtP[k];if(nv!==curP[k]){curP[k]=nv;faceDirty=true}}
+  const now=performance.now();if(faceDirty&&now-faceLast>=FACE_MS){faceDirty=false;faceLast=now;drawWarped(curP)}}
 let exprT=0;function setExpr(ex,dur){renderFace(ex);exprT=dur}
 
 drawDefaultFace();
@@ -376,12 +381,12 @@ $('toneIn').onchange=()=>{audio();say('ao')};
 
 /* ================= 3D ================= */
 const glc=$('gl');
-const R=new THREE.WebGLRenderer({canvas:glc,antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
+const R=new THREE.WebGLRenderer({canvas:glc,antialias:!MOBILE,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=MOBILE?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;R.outputEncoding=THREE.sRGBEncoding;
 const scene=new THREE.Scene();scene.background=new THREE.Color('#e9dcc6');scene.fog=new THREE.Fog('#e9dcc6',9,16);
 function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
 const cam=new THREE.PerspectiveCamera(45,1,.1,50);
 const hemi=new THREE.HemisphereLight('#fff6e8','#8a7056',.75);scene.add(hemi);
-const sun=new THREE.DirectionalLight('#fff1dc',.95);sun.position.set(2.5,6,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+const sun=new THREE.DirectionalLight('#fff1dc',.95);sun.position.set(2.5,6,4);sun.castShadow=true;sun.shadow.mapSize.set(MOBILE?512:1024,MOBILE?512:1024);
 Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4});sun.shadow.radius=4;scene.add(sun);
 function cvTex(w,h,fn,rep){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(...rep)}t.anisotropy=4;return t}
 const floorTex=cvTex(512,512,(c,w,h)=>{for(let i=0;i<8;i++){const y=i*h/8;c.fillStyle=`hsl(${28+rnd(-3,3)},${45+rnd(-5,5)}%,${50+rnd(-6,6)}%)`;c.fillRect(0,y,w,h/8);
@@ -590,7 +595,7 @@ document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{tool=b.dataset.t;do
 let rec=null, recChunks=[], recMime='', vidBlob=null;
 function startRec(){
   recChunks=[];vidBlob=null;if(!window.MediaRecorder||!view.captureStream)return;
-  try{const vs=view.captureStream(30);const tr=[...vs.getVideoTracks(),...(recDest?recDest.stream.getAudioTracks():[])];const st=new MediaStream(tr);
+  try{const vs=view.captureStream(MOBILE?24:30);const tr=[...vs.getVideoTracks(),...(recDest?recDest.stream.getAudioTracks():[])];const st=new MediaStream(tr);
     recMime=['video/mp4;codecs=avc1,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
     rec=new MediaRecorder(st,recMime?{mimeType:recMime,videoBitsPerSecond:3e6}:{});rec.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};rec.start(500);
   }catch(e){rec=null}
@@ -633,7 +638,7 @@ async function ko(){
 
 /* ---------- 렌더 ---------- */
 let dpr=1;
-function resize(){dpr=Math.min(1.5,window.devicePixelRatio||1);const w=innerWidth,h=innerHeight;view.width=w*dpr|0;view.height=h*dpr|0;R.setPixelRatio(1);R.setSize(view.width,view.height,false);cam.aspect=w/h;
+function resize(){dpr=Math.min(MOBILE?1.25:1.5,window.devicePixelRatio||1);const w=innerWidth,h=innerHeight;view.width=w*dpr|0;view.height=h*dpr|0;R.setPixelRatio(1);R.setSize(view.width,view.height,false);cam.aspect=w/h;
   cam.fov=w/h<.75?62:45;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 const cq=new THREE.Quaternion(), M=new THREE.Matrix4(), faceFwd=new V3(0,0,1);
