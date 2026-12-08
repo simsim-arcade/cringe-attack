@@ -307,7 +307,7 @@ $('cropOk').onclick=()=>{
   const px=c.getImageData(FW*.3,FH*.55,FW*.4,FH*.18).data;let r=0,gg=0,b=0,n=0;
   for(let i=0;i<px.length;i+=4){if(px[i+3]<200)continue;r+=px[i];gg+=px[i+1];b+=px[i+2];n++}
   if(n)skinColor=`rgb(${r/n|0},${gg/n|0},${b/n|0})`;
-  hasPhoto=true;setFaceUV(crop.ar);showFacePrev(crop.ar);$('cropScr').classList.add('hide');
+  hasPhoto=true;setFaceUV(crop.ar,true);showFacePrev(crop.ar);$('cropScr').classList.add('hide');
 };
 
 /* ================= 소리 ================= */
@@ -461,7 +461,8 @@ faceTex=new THREE.CanvasTexture(faceCv);faceTex.encoding=THREE.sRGBEncoding;
 const capGeo=new THREE.SphereGeometry(HR*1.006,64,48,Math.PI/2-1.45,2.9,.12,2.85);
 const capBase=capGeo.attributes.position.array.slice();
 let faceAr=FR;
-function setFaceUV(ar){faceAr=ar;const uv=capGeo.attributes.uv,w=HR*.93,h=w*ar*.96/1.08;for(let i=0;i<uv.count;i++){uv.setXY(i,.5+capBase[i*3]/(2*w),.5+(capBase[i*3+1]+HR*.02)/(2*h))}uv.needsUpdate=true}
+const FACE_FILL=.8;// 사진 얼굴이 머리 위아래의 몇 %를 채울지
+function setFaceUV(ar,photo){faceAr=ar;const uv=capGeo.attributes.uv;let w=HR*.93,h=w*ar*.96/1.08;if(photo){h=HR*FACE_FILL;w=h*1.08/(ar*.96)}for(let i=0;i<uv.count;i++){uv.setXY(i,.5+capBase[i*3]/(2*w),.5+(capBase[i*3+1]+HR*.02)/(2*h))}uv.needsUpdate=true}
 setFaceUV(FR);
 function jaw(geo){const p=geo.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)/HR;const k=y<0?1-.07*Math.pow(-y,2):1;p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}geo.computeVertexNormals()}
 jaw(capGeo);
