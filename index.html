@@ -42,7 +42,7 @@ h1 b{color:var(--r);font-weight:400}
 input[type=text]{width:100%;min-height:50px;border:3px solid var(--line);border-radius:14px;padding:0 14px;font:18px Jua,sans-serif;text-align:center;background:var(--btn);color:var(--ink)}input::placeholder{color:var(--dim)}
 .note{font-size:14px;color:var(--note);margin:8px 0 0}
 .snd{background:var(--snd);color:var(--y);border-radius:12px;padding:8px 10px;margin:10px 0 4px;font-size:15px;line-height:1.35}
-.credit{font-size:13px;color:var(--dim);margin-top:10px}
+.credit{font-size:13px;color:var(--dim);margin-top:10px}.photoNote{margin:6px 0 2px}
 #cropCv{width:100%;aspect-ratio:1;border:3px solid var(--line);border-radius:14px;background:#333;touch-action:none;display:block}
 label.sl{display:block;text-align:left;font-size:15px;margin-top:6px}label.sl small{color:var(--dim);font-size:13px;margin-left:6px}
 input[type=range]{width:100%;accent-color:var(--g);height:36px}
@@ -70,6 +70,7 @@ video{width:100%;max-height:46vh;border:3px solid var(--line);border-radius:14px
       <div class="face" id="facePrev"></div>
       <button class="btn" id="photoBtn">친구 사진 올리기</button>
       <input type="file" id="photoIn" accept="image/*" class="hide">
+      <p class="credit photoNote">사진은 서버에 저장되지 않아요</p>
       <input type="text" id="nameIn" maxlength="10" placeholder="친구 이름 (예: 민수)">
       <div class="row">
         <button class="btn" id="recBtn">목소리 녹음</button>
@@ -79,7 +80,6 @@ video{width:100%;max-height:46vh;border:3px solid var(--line);border-radius:14px
       <p class="note" id="voiceNote">선택 사항: 친구 목소리를 넣으면 맞을 때 그 목소리로 아파해요</p>
       <div class="snd">소리를 켜고 플레이하세요<br>게임을 훨씬 더 재미있게 즐길 수 있어요</div>
       <button class="btn go" id="goBtn">괴롭히기 시작</button>
-      <div class="credit">사진은 이 기기 안에서만 쓰여요</div>
     </div>
   </div>
 
