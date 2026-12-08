@@ -251,7 +251,8 @@ function drawWrinkles(c,P){
     for(let i=0;i<3;i++){const y=y0+i*d*.06,ww=w*(1-i*.12);line([mid-ww,y+d*.02,mid,y-d*.015,mid+ww,y+d*.02],.4*n,d*.026);hl([mid-ww,y+d*.045,mid,y+d*.01,mid+ww,y+d*.045],.2*n,d*.022)}}
   c.restore();
 }
-function gloom(){const t=(state==='play'||state==='ko'||state==='end')?pain/MAXP:0;const K=[[0,EXPR.normal],[.33,EXPR.sad1],[.66,EXPR.sad2],[1,EXPR.cry]];let i=0;while(i<K.length-2&&t>K[i+1][0])i++;
+const GLOOM_FACE=false;// true면 아플수록 평소 얼굴도 점점 찡그리고 우울해짐, false면 맞을 때만 찡그리고 원래 얼굴로 돌아옴(얼굴빛은 그대로 점점 푸르게)
+function gloom(){const t=(state==='play'||state==='ko'||state==='end')?pain/MAXP:0;if(!GLOOM_FACE)return{...EXPR.normal,gl:t};const K=[[0,EXPR.normal],[.33,EXPR.sad1],[.66,EXPR.sad2],[1,EXPR.cry]];let i=0;while(i<K.length-2&&t>K[i+1][0])i++;
   const [t0,A]=K[i],[t1,B]=K[i+1],k=clamp((t-t0)/(t1-t0),0,1)*(i===2?.6:1),o={};for(const key in EXPR.normal)o[key]=(A[key]||0)+((B[key]||0)-(A[key]||0))*k;o.o=Math.min(o.o,.1);o.gl=t;return o}
 function renderFace(ex,force){curExprName=ex;tgtP=ex==='normal'?{...EXPR.normal}:mixG(EXPR[ex]);if(force){curP={...tgtP};drawWarped(curP)}}
 function mixG(E){const g=gloom(),o={};for(const k in EXPR.normal)o[k]=Math.max(E[k]||0,g[k]||0);return o}
