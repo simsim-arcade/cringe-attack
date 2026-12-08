@@ -129,10 +129,11 @@ function drawDefaultFace(){
   c.strokeStyle='#8a3b2a';c.lineWidth=9;c.beginPath();c.moveTo(165,355);c.quadraticCurveTo(200,380,235,355);c.stroke();
   skinColor='#f2c9a0';hasPhoto=false;feats={le:{x:140,y:240},re:{x:260,y:240},mo:{x:200,y:362}};renderFace('normal',true);
 }
-const EXPR={normal:{s:0,b:0,u:0,c:0,w:0,o:0,p:0,f:0},sad1:{s:.2,b:0,u:.7,c:.7,w:0,o:0,p:.3,f:.1},sad2:{s:.65,b:0,u:1,c:1,w:.2,o:0,p:.7,f:.35},
-  ouch:{s:1,b:1,u:0,c:.8,w:.8,o:.35,p:0,f:.4},dizzy:{s:.55,b:.4,u:.4,c:.5,w:.2,o:.6,p:0,f:.25},cry:{s:1,b:0,u:1.1,c:1.2,w:.5,o:.3,p:.9,f:.5}};
+const EXPR={normal:{s:0,b:0,u:0,c:0,w:0,o:0,p:0,f:0,g:0,n:0},sad1:{s:.2,b:0,u:.7,c:.7,w:0,o:0,p:.3,f:.1,g:.35,n:0},sad2:{s:.65,b:0,u:1,c:1,w:.2,o:0,p:.7,f:.35,g:.6,n:.4},
+  ouch:{s:1,b:1,u:0,c:.8,w:.8,o:.35,p:0,f:.4,g:1,n:1},dizzy:{s:.55,b:.4,u:.4,c:.5,w:.2,o:.6,p:0,f:.25,g:.4,n:.3},cry:{s:1,b:0,u:1.1,c:1.2,w:.5,o:.3,p:.9,f:.5,g:.9,n:.8}};
 let curP={...EXPR.normal}, tgtP={...EXPR.normal}, curExprName='normal';
 const GX=28,GY=38;
+function noseOf(F){const mx=(F.le.x+F.re.x)/2,my=(F.le.y+F.re.y)/2;return{x:mx+(F.mo.x-mx)*.62,y:my+(F.mo.y-my)*.62}}
 function bump(x,y,cx,cy,rx,ry){const q=((x-cx)/rx)**2+((y-cy)/ry)**2;return q>=1?0:(1-q)*(1-q)}
 function plat(x,y,cx,cy,rx,ry){const q=((x-cx)/rx)**2+((y-cy)/ry)**2;return q>=1?0:(1-q*q)**2}
 function disp(x,y,P){
@@ -144,6 +145,8 @@ function disp(x,y,P){
     dy-=d*.1*P.u*bump(x,y,e.x+inw*d*.16,e.y-d*.34,d*.22,d*.16);dy+=d*.04*P.u*bump(x,y,e.x-inw*d*.2,e.y-d*.36,d*.18,d*.15);
   }
   dy-=d*.04*P.s*bump(x,y,mid,(le.y+re.y)/2+d*.15,d*.25,d*.2);
+  {const no=noseOf(feats);dy-=d*.09*P.n*bump(x,y,no.x,no.y-d*.05,d*.32,d*.34);dy-=d*.05*P.n*bump(x,y,no.x,(le.y+re.y)/2+d*.12,d*.2,d*.18);
+   dx+=(mid-x)*.18*P.g*bump(x,y,mid,(le.y+re.y)/2-d*.3,d*.5,d*.2)}
   {const ax=Math.abs(x-mo.x)/(d*.46), vy=(y-mo.y)/(d*.32), v=Math.abs(vy)>=1?0:(1-vy*vy)**2;
     const sh=ax<=1?ax*ax:ax<1.5?1-(ax-1)/.5:0;dy+=v*P.c*(d*.34*sh-d*.06*(1-Math.min(ax,1)));
     const k2=ax<1.5?(ax<=1?ax:1-(ax-1)/.5):0;dx+=Math.sign(x-mo.x)*d*.06*P.w*k2*v}
@@ -171,8 +174,22 @@ function drawWarped(P){
       tri(c,faceBase,S[a],S[b],S[f],D[a],D[b],D[f]);tri(c,faceBase,S[a],S[f],S[e],D[a],D[f],D[e])}
     if(P.f>.01){const {le,re,mo}=feats,d=Math.hypot(re.x-le.x,re.y-le.y)||100;c.save();c.globalCompositeOperation='source-atop';
       for(const [x,y,r] of [[le.x,le.y+d*.45,d*.35],[re.x,re.y+d*.45,d*.35],[(le.x+re.x)/2,(le.y+mo.y)/2,d*.25]]){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(230,40,40,${.22*P.f})`);g.addColorStop(1,'rgba(230,40,40,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)}c.restore()}
+    drawWrinkles(c,P);
   }
   if(faceTex)faceTex.needsUpdate=true;
+}
+function drawWrinkles(c,P){
+  if(P.g<.02&&P.n<.02)return;const {le,re,mo}=feats,d=Math.hypot(re.x-le.x,re.y-le.y)||100,mid=(le.x+re.x)/2,ey=(le.y+re.y)/2,no=noseOf(feats);
+  c.save();if(hasPhoto)c.globalCompositeOperation='source-atop';c.lineCap='round';c.filter=`blur(${Math.max(1,d*.012)}px)`;
+  const line=(pts,a,w)=>{c.strokeStyle=`rgba(70,35,25,${a})`;c.lineWidth=w;c.beginPath();c.moveTo(pts[0],pts[1]);c.quadraticCurveTo(pts[2],pts[3],pts[4],pts[5]);c.stroke()};
+  const hl=(pts,a,w)=>{c.strokeStyle=`rgba(255,235,220,${a})`;c.lineWidth=w;c.beginPath();c.moveTo(pts[0],pts[1]);c.quadraticCurveTo(pts[2],pts[3],pts[4],pts[5]);c.stroke()};
+  if(P.g>.02){const g=P.g,t=ey-d*.42,b=ey-d*.12;
+    for(const sg of [-1,1]){const x=mid+sg*d*.055;line([x+sg*d*.01,t,x-sg*d*.012,(t+b)/2,x+sg*d*.004,b],.22*g,d*.07);line([x+sg*d*.01,t,x-sg*d*.012,(t+b)/2,x+sg*d*.004,b],.45*g,d*.028);hl([x+sg*d*.045,t,x+sg*d*.025,(t+b)/2,x+sg*d*.04,b],.22*g,d*.035)}
+    line([mid-d*.05,t+d*.07,mid,t+d*.03,mid+d*.05,t+d*.07],.3*g,d*.025)}
+  if(P.n>.02){const n=P.n,y0=ey+d*.12,w=d*.13;
+    for(let i=0;i<3;i++){const y=y0+i*d*.06,ww=w*(1-i*.12);line([mid-ww,y+d*.02,mid,y-d*.015,mid+ww,y+d*.02],.4*n,d*.026);hl([mid-ww,y+d*.045,mid,y+d*.01,mid+ww,y+d*.045],.2*n,d*.022)}
+    for(const sg of [-1,1]){line([no.x+sg*d*.2,no.y-d*.02,no.x+sg*d*.33,no.y+d*.2,mo.x+sg*d*.42,mo.y+d*.04],.3*n,d*.045)}}
+  c.restore();
 }
 function renderFace(ex,force){curExprName=ex;tgtP={...EXPR[ex]};if(force){curP={...tgtP};drawWarped(curP)}}
 function tickFace(dt){let ch=0;for(const k in tgtP){const v=curP[k]+(tgtP[k]-curP[k])*Math.min(1,dt*14);if(Math.abs(v-curP[k])>.004){curP[k]=v;ch=1}else curP[k]=tgtP[k]}if(ch)drawWarped(curP)}
