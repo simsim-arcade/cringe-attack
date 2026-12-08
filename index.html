@@ -62,7 +62,7 @@ video{width:100%;max-height:46vh;border:3px solid var(--line);border-radius:14px
 <body>
 <div id="stage">
   <canvas id="view"></canvas>
-  <button id="camBtn" aria-label="카메라 얼굴 따라가기">🎥</button>
+  <button id="camBtn" data-i18n-aria="cam" aria-label="카메라 얼굴 따라가기">🎥</button>
   <button id="nightBtn" data-i18n-aria="night" aria-label="방 낮/밤 바꾸기"></button>
   <div class="bar hide" id="bar">
     <button class="tool on" data-t="cactus"><svg viewBox="0 0 40 40"><path d="M17 36V8a3 3 0 016 0v28z" fill="#2f9e44" stroke="#222" stroke-width="2"/><path d="M17 22h-5a3 3 0 01-3-3v-6a2 2 0 014 0v5h4M23 18h5v-5a2 2 0 014 0v6a3 3 0 01-3 3h-6" fill="#2f9e44" stroke="#222" stroke-width="2"/><path d="M13 36h14l-2-6H15z" fill="#c4632d" stroke="#222" stroke-width="2"/></svg><span data-i18n="cactus">선인장</span></button>
@@ -122,7 +122,7 @@ const STR={
   cropFinding:'얼굴 찾는 중…',cropFound:'얼굴 찾았어요! 틀과 눈·입 점을 확인해 주세요',cropManual:'얼굴을 직접 맞춰주세요',
   cropNote:'틀을 끌어서 얼굴에 맞추고, 파란 점은 눈, 빨간 점은 양쪽 입꼬리, ↕ 점은 아랫입술 끝에 맞춰 입 타원을 잡아 주세요. 맞을 때 표정이 여기서 바뀌어요',
   size:'크기',shape:'모양',shapeHint:'둥글게 ↔ 길쭉하게',cancel:'취소',ok:'이 얼굴로!',share:'영상 친구한테 보내기',save:'영상 저장하기',again:'한 번 더 괴롭히기',
-  cactus:'선인장',trip:'발걸기',hammer:'뿅망치',night:'방 낮/밤 바꾸기',dayOn:'방 불 켜기(낮)',nightOn:'방 불 끄기(밤)',eye:'눈',mouth:'입',
+  cactus:'선인장',trip:'발걸기',hammer:'뿅망치',night:'방 낮/밤 바꾸기',cam:'카메라 얼굴 따라가기',camOn:'카메라가 얼굴을 따라가요',camOff:'카메라 고정',dayOn:'방 불 켜기(낮)',nightOn:'방 불 끄기(밤)',eye:'눈',mouth:'입',
   friend:'내 친구',pain:n=>`${n} 아픔`,sec:t=>`${t}초`,mark:'심심풀이닷컴 · 아오! 내 친구',startToast:n=>`${n}을(를) 아프게 해서 아픔 게이지를 꽉 채우세요!`,
   stats:(t,c)=>`KO까지 <b>${t}초</b><br>선인장 ${c.cactus}번 · 발걸기 ${c.trip}번 · 뿅망치 ${c.hammer}번`,
   shareText:(n,t,c)=>`${n} ${t}초 만에 KO ㅋㅋㅋ 선인장 ${c.cactus}번, 발걸기 ${c.trip}번, 뿅망치 ${c.hammer}번`,vid:'아오',
@@ -135,7 +135,7 @@ const STR={
   cropFinding:'Looking for the face…',cropFound:'Found it! Check the frame and the eye and mouth dots',cropManual:'Please line up the face yourself',
   cropNote:'Drag the frame onto the face. Put the blue dots on the eyes, the red dots on both mouth corners, and the ↕ dot on the bottom lip to shape the mouth. This is how the face changes when it gets hit',
   size:'Size',shape:'Shape',shapeHint:'round ↔ long',cancel:'Cancel',ok:'Use this face!',share:'Send video to friend',save:'Save video',again:'Pester again',
-  cactus:'Cactus',trip:'Trip',hammer:'Hammer',night:'Switch room day/night',dayOn:'Lights on (day)',nightOn:'Lights off (night)',eye:'eye',mouth:'lip',
+  cactus:'Cactus',trip:'Trip',hammer:'Hammer',night:'Switch room day/night',cam:'Camera follows the face',camOn:'Camera follows the face',camOff:'Fixed camera',dayOn:'Lights on (day)',nightOn:'Lights off (night)',eye:'eye',mouth:'lip',
   friend:'Buddy',pain:n=>`${n}'s pain`,sec:t=>`${t}s`,mark:'SimsimPuri · Ouch! My Buddy',startToast:n=>`Make ${n} hurt until the pain meter is full!`,
   stats:(t,c)=>`KO in <b>${t}s</b><br>Cactus ${c.cactus} · Trips ${c.trip} · Hammer ${c.hammer}`,
   shareText:(n,t,c)=>`${n} got KO'd in ${t}s lol. Cactus ${c.cactus}x, trips ${c.trip}x, hammer ${c.hammer}x`,vid:'ouch',
@@ -413,7 +413,7 @@ function applyTheme(){const dk=isDark(), nt=night;
 applyTheme();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 let camFollow=false;try{camFollow=localStorage.getItem('ouch-cam')==='1'}catch(e){}
-$('camBtn').classList.toggle('on',camFollow);$('camBtn').onclick=()=>{camFollow=!camFollow;$('camBtn').classList.toggle('on',camFollow);try{localStorage.setItem('ouch-cam',camFollow?'1':'0')}catch(e){}toast(camFollow?(LANG==='en'?'Camera follows the face':'카메라가 얼굴을 따라가요'):(LANG==='en'?'Fixed camera':'카메라 고정'),1200)};
+$('camBtn').classList.toggle('on',camFollow);$('camBtn').onclick=()=>{camFollow=!camFollow;$('camBtn').classList.toggle('on',camFollow);try{localStorage.setItem('ouch-cam',camFollow?'1':'0')}catch(e){}toast(L(camFollow?'camOn':'camOff'),1200)};
 $('nightBtn').onclick=()=>{night=!night;try{localStorage.setItem('ouch-night',night?'1':'0')}catch(e){}applyTheme();if(AC)sfx('squeak')};
 new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
