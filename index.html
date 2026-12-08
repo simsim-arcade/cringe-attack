@@ -182,8 +182,8 @@ function drawDefaultFace(){
   c.strokeStyle='#8a3b2a';c.lineWidth=9;c.beginPath();c.moveTo(165,355);c.quadraticCurveTo(200,380,235,355);c.stroke();
   skinColor='#f2c9a0';hasPhoto=false;feats=withMo({le:{x:140,y:240},re:{x:260,y:240},ml:{x:168,y:360},mr:{x:232,y:360},mh:20});renderFace('normal',true);
 }
-const EXPR={normal:{s:0,b:0,u:0,c:0,w:0,o:0,p:0,f:0,g:0,n:0,gl:0,cl:0},sad1:{s:.2,b:0,u:.7,c:.7,w:0,o:0,p:.3,f:.1,g:.35,n:0,cl:.35},sad2:{s:.65,b:0,u:1,c:1,w:.2,o:0,p:.7,f:.35,g:.6,n:.4,cl:.7},
-  ouch:{s:1,b:1,u:0,c:.8,w:.6,o:0,p:.3,f:.4,g:1,n:1,cl:1},dizzy:{s:.55,b:.4,u:.4,c:.5,w:.2,o:.6,p:0,f:.25,g:.4,n:.3},cry:{s:1,b:0,u:1.1,c:1.2,w:.5,o:0,p:.9,f:.5,g:.9,n:.8,cl:.85}};
+const EXPR={normal:{s:0,b:0,u:0,c:0,w:0,o:0,p:0,f:0,g:0,n:0,gl:0,cl:0,k:0},sad1:{s:.2,b:0,u:.7,c:.7,w:0,o:0,p:.3,f:.1,g:.35,n:0,cl:.35},sad2:{s:.65,b:0,u:1,c:1,w:.2,o:0,p:.7,f:.35,g:.6,n:.4,cl:.7,k:.25},
+  ouch:{s:1,b:1.35,u:0,c:.9,w:.75,o:0,p:.3,f:.5,g:1.4,n:1.5,cl:1,k:1},dizzy:{s:.55,b:.4,u:.4,c:.5,w:.2,o:.6,p:0,f:.25,g:.4,n:.3,k:.35},cry:{s:1,b:0,u:1.1,c:1.2,w:.5,o:0,p:.9,f:.5,g:.9,n:.8,cl:.85,k:.6}};
 let curP={...EXPR.normal}, tgtP={...EXPR.normal}, curExprName='normal';
 const MOBILE=matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent);
 const GX=MOBILE?16:22,GY=MOBILE?22:30;// 얼굴 휘는 격자(작을수록 가벼움)
@@ -195,6 +195,8 @@ function disp(x,y,P){
   for(const e of [le,re]){const inw=Math.sign(mid-e.x)||1;
     const k=plat(x,y,e.x,e.y,d*.42,d*.34),xr=clamp((x-e.x)/(d*.3),-1,1),yc=e.y+d*.1*P.s*(1-xr*xr)-d*.025*P.s;dy+=(yc-y)*.97*Math.min(1,P.s)*k;
     dy-=d*.07*P.s*bump(x,y,e.x,e.y+d*.36,d*.3,d*.2);
+    // 광대 올리기(k): 눈 아래 볼살이 위로 밀려 올라가 눈을 더 찡그려 보이게
+    if(P.k){const ck=bump(x,y,e.x-inw*d*.06,e.y+d*.58,d*.44,d*.36);dy-=d*.21*P.k*ck;dx+=inw*d*.03*P.k*ck}
     const bk=bump(x,y,e.x,e.y-d*.34,d*.36,d*.17);dy+=d*.12*P.b*bk;dx+=inw*d*.05*P.b*bk;
     dy-=d*.1*P.u*bump(x,y,e.x+inw*d*.16,e.y-d*.34,d*.22,d*.16);dy+=d*.04*P.u*bump(x,y,e.x-inw*d*.2,e.y-d*.36,d*.18,d*.15);
   }
