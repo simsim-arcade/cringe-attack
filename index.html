@@ -82,7 +82,7 @@ video{width:100%;max-height:46vh;border:3px solid #222;border-radius:14px;backgr
     <div class="card">
       <p class="sub" id="cropMsg">얼굴 찾는 중…</p>
       <canvas id="cropCv" width="600" height="600"></canvas>
-      <p class="note">틀을 끌어서 얼굴에 맞추고, 아래 막대로 조절하세요</p>
+      <p class="note">틀을 끌어서 얼굴에 맞추고, 파란 점은 눈, 빨간 점은 입에 맞춰 주세요. 맞을 때 표정이 여기서 바뀌어요</p>
       <label class="sl">크기<input type="range" id="cropSize" min="0.05" max="0.7" step="0.005" value="0.25"></label>
       <label class="sl">모양 <small>둥글게 ↔ 길쭉하게</small><input type="range" id="cropAr" min="1" max="1.7" step="0.01" value="1.35"></label>
       <div class="row"><button class="btn" id="cropCancel">취소</button><button class="btn go" id="cropOk">이 얼굴로!</button></div>
@@ -116,22 +116,66 @@ function toast(m,ms=2600){toastEl.textContent=m;toastEl.classList.remove('hide')
 /* ================= 얼굴 ================= */
 const FW=400,FH=540,FR=FH/FW;
 let faceCv=document.createElement('canvas');faceCv.width=FW;faceCv.height=FH;
+const faceBase=document.createElement('canvas');faceBase.width=FW;faceBase.height=FH;
+let feats={le:{x:140,y:240},re:{x:260,y:240},mo:{x:200,y:362}}, curExpr='', faceTex=null;
 let skinColor='#f2c9a0', hasPhoto=false;
 function drawDefaultFace(){
-  const c=faceCv.getContext('2d');c.clearRect(0,0,FW,FH);
+  const c=faceBase.getContext('2d');c.clearRect(0,0,FW,FH);
   c.fillStyle='#2a1a10';c.beginPath();c.ellipse(200,70,170,95,0,Math.PI,0);c.fill();
   c.fillStyle='#222';[140,260].forEach(x=>{c.beginPath();c.ellipse(x,240,16,22,0,0,7);c.fill()});
   c.strokeStyle='#3a2515';c.lineWidth=10;c.lineCap='round';
   c.beginPath();c.moveTo(105,190);c.lineTo(170,200);c.moveTo(295,190);c.lineTo(230,200);c.stroke();
   c.fillStyle='rgba(240,110,110,.45)';[110,290].forEach(x=>{c.beginPath();c.ellipse(x,300,34,20,0,0,7);c.fill()});
   c.strokeStyle='#8a3b2a';c.lineWidth=9;c.beginPath();c.moveTo(165,355);c.quadraticCurveTo(200,380,235,355);c.stroke();
-  skinColor='#f2c9a0';hasPhoto=false;
+  skinColor='#f2c9a0';hasPhoto=false;feats={le:{x:140,y:240},re:{x:260,y:240},mo:{x:200,y:362}};renderFace('normal',true);
 }
+function localSkin(x,y,r){try{const d=faceBase.getContext('2d').getImageData(clamp(x-r,0,FW-1)|0,clamp(y-r,0,FH-1)|0,Math.max(1,r*2|0),Math.max(1,r|0)).data;let a=0,b=0,g=0,n=0;for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;a+=d[i];g+=d[i+1];b+=d[i+2];n++}return n?[a/n|0,g/n|0,b/n|0]:hexRgb(skinColor)}catch(e){return hexRgb(skinColor)}}
+function hexRgb(h){if(h[0]!=='#')return h.match(/\d+/g).slice(0,3).map(Number);return[1,3,5].map(i=>parseInt(h.substr(i,2),16))}
+function patch(c,x,y,rx,ry,col){const g=c.createRadialGradient(x,y,0,x,y,rx);const s=col.join(',');g.addColorStop(0,`rgba(${s},1)`);g.addColorStop(.7,`rgba(${s},1)`);g.addColorStop(1,`rgba(${s},0)`);c.save();c.translate(x,y);c.scale(1,ry/rx);c.translate(-x,-y);c.fillStyle=g;c.beginPath();c.arc(x,y,rx,0,7);c.fill();c.restore()}
+function renderFace(ex,force){
+  if(ex===curExpr&&!force)return;curExpr=ex;const c=faceCv.getContext('2d');c.clearRect(0,0,FW,FH);c.drawImage(faceBase,0,0);
+  if(ex==='sad1'||ex==='sad2'){
+    const {le,re,mo}=feats, d=Math.hypot(re.x-le.x,re.y-le.y)||100, er=d*.34, lw=Math.max(4,d*.075), L=le.x<re.x?le:re, Rr=le.x<re.x?re:le, mw=d*.42;
+    c.save();if(hasPhoto)c.globalCompositeOperation='source-atop';c.strokeStyle='#241612';c.lineCap=c.lineJoin='round';
+    if(ex==='sad2'){[le,re].forEach(e=>patch(c,e.x,e.y,er,er*.72,localSkin(e.x,e.y+er*1.3,er*.6)));c.lineWidth=lw;
+      [L,Rr].forEach(e=>{c.beginPath();c.moveTo(e.x-er*.6,e.y-er*.1);c.lineTo(e.x+er*.6,e.y-er*.1);c.moveTo(e.x,e.y-er*.1);c.lineTo(e.x,e.y+er*.45);c.stroke()});
+      c.strokeStyle='rgba(110,190,255,.75)';c.lineWidth=lw*1.2;[L,Rr].forEach(e=>{c.beginPath();c.moveTo(e.x,e.y+er*.55);c.lineTo(e.x+(e===L?-2:2),e.y+d*.85);c.stroke()});c.strokeStyle='#241612'}
+    c.lineWidth=lw*.85;c.beginPath();c.moveTo(L.x-er*.75,L.y-er*.7);c.lineTo(L.x+er*.55,L.y-er*1.05);c.moveTo(Rr.x+er*.75,Rr.y-er*.7);c.lineTo(Rr.x-er*.55,Rr.y-er*1.05);c.stroke();
+    patch(c,mo.x,mo.y,mw*1.25,mw*.7,localSkin(mo.x-mw*1.6,mo.y-mw*.3,mw*.35));
+    const my=mo.y+d*.05;c.lineWidth=lw;
+    if(ex==='sad1'){c.beginPath();c.moveTo(mo.x-mw*.55,my+mw*.18);c.quadraticCurveTo(mo.x,my-mw*.3,mo.x+mw*.55,my+mw*.18);c.stroke()}
+    else{c.fillStyle='#3b0c10';c.beginPath();c.moveTo(mo.x-mw*.7,my+mw*.25);c.quadraticCurveTo(mo.x-mw*.35,my-mw*.35,mo.x,my-mw*.25);c.quadraticCurveTo(mo.x+mw*.35,my-mw*.35,mo.x+mw*.7,my+mw*.25);c.quadraticCurveTo(mo.x,my+mw*.05,mo.x-mw*.7,my+mw*.25);c.fill()}
+    c.restore();
+  }else if(ex!=='normal'){
+    const {le,re,mo}=feats, d=Math.hypot(re.x-le.x,re.y-le.y)||100, er=d*.34, lw=Math.max(4,d*.075);
+    c.save();if(hasPhoto)c.globalCompositeOperation='source-atop';
+    [le,re].forEach(e=>patch(c,e.x,e.y,er,er*.72,localSkin(e.x,e.y+er*1.3,er*.6)));
+    c.strokeStyle='#241612';c.lineWidth=lw;c.lineCap=c.lineJoin='round';
+    const w=er*.62,h=er*.38;
+    if(ex==='dizzy'){[le,re].forEach(e=>{c.beginPath();c.moveTo(e.x-w*.8,e.y-h);c.lineTo(e.x+w*.8,e.y+h);c.moveTo(e.x+w*.8,e.y-h);c.lineTo(e.x-w*.8,e.y+h);c.stroke()})}
+    else{const L=le.x<re.x?le:re,Rr=le.x<re.x?re:le;
+      c.beginPath();c.moveTo(L.x-w,L.y-h);c.lineTo(L.x+w*.7,L.y);c.lineTo(L.x-w,L.y+h);c.stroke();
+      c.beginPath();c.moveTo(Rr.x+w,Rr.y-h);c.lineTo(Rr.x-w*.7,Rr.y);c.lineTo(Rr.x+w,Rr.y+h);c.stroke();
+      c.beginPath();c.moveTo(L.x-w*1.1,L.y-er*.85);c.lineTo(L.x+w*.6,L.y-er*.55);c.moveTo(Rr.x+w*1.1,Rr.y-er*.85);c.lineTo(Rr.x-w*.6,Rr.y-er*.55);c.lineWidth=lw*.8;c.stroke()}
+    const mw=d*.42, my=mo.y+d*.04;patch(c,mo.x,mo.y,mw*1.25,mw*.7,localSkin(mo.x-mw*1.6,mo.y-mw*.3,mw*.35));
+    const mh=ex==='ouch'?mw*1.05:ex==='cry'?mw*.6:mw*.45, mww=ex==='cry'?mw*1.25:ex==='dizzy'?mw*.5:mw*.8;
+    c.fillStyle='#3b0c10';c.beginPath();c.ellipse(mo.x,my,mww,mh,0,0,7);c.fill();
+    c.fillStyle='#e2667a';c.beginPath();c.ellipse(mo.x,my+mh*.55,mww*.65,mh*.4,0,0,7);c.fill();
+    if(ex!=='dizzy'){c.fillStyle='#fff';c.beginPath();c.ellipse(mo.x,my-mh*.78,mww*.62,mh*.16,0,0,7);c.fill()}
+    c.strokeStyle='rgba(60,20,15,.55)';c.lineWidth=lw*.5;c.beginPath();c.ellipse(mo.x,my,mww,mh,0,0,7);c.stroke();
+    if(ex==='cry'){c.strokeStyle='rgba(110,190,255,.8)';c.lineWidth=lw*1.4;[le,re].forEach(e=>{c.beginPath();c.moveTo(e.x,e.y+h);c.quadraticCurveTo(e.x+(e.x<mo.x?-8:8),e.y+d*.5,e.x+(e.x<mo.x?-4:4),e.y+d*1.1);c.stroke()})}
+    c.restore();
+  }
+  if(faceTex)faceTex.needsUpdate=true;
+}
+let exprT=0;function setExpr(ex,dur){renderFace(ex);exprT=dur}
+function idleExpr(){return typeof pain==='undefined'||state==='menu'?'normal':pain>=MAXP*.66?'sad2':pain>=MAXP*.33?'sad1':'normal'}
 drawDefaultFace();
-function showFacePrev(){const p=$('facePrev');p.innerHTML='';p.style.background=skinColor;const c=document.createElement('canvas');c.width=FW;c.height=FH;c.getContext('2d').drawImage(faceCv,0,0);p.appendChild(c)}
+function showFacePrev(){renderFace('normal',true);const p=$('facePrev');p.innerHTML='';p.style.background=skinColor;const c=document.createElement('canvas');c.width=FW;c.height=FH;c.getContext('2d').drawImage(faceCv,0,0);p.appendChild(c)}
 showFacePrev();
 
-let img=null, crop={cx:.5,cy:.45,r:.25,ar:FR};
+let img=null, crop={cx:.5,cy:.45,r:.25,ar:FR}, kp=null, kpSet=false;
+function defaultKp(){const m=Math.max(img.width,img.height),rx=crop.r*m,ry=rx*crop.ar,cx=crop.cx*img.width,cy=crop.cy*img.height;kp={le:{x:(cx-rx*.38)/img.width,y:(cy-ry*.08)/img.height},re:{x:(cx+rx*.38)/img.width,y:(cy-ry*.08)/img.height},mo:{x:cx/img.width,y:(cy+ry*.42)/img.height}}}
 const cropCv=$('cropCv'), cc=cropCv.getContext('2d');
 function imgFit(){const s=Math.min(600/img.width,600/img.height);return{s,ox:(600-img.width*s)/2,oy:(600-img.height*s)/2}}
 function drawCrop(){
@@ -139,17 +183,23 @@ function drawCrop(){
   const m=Math.max(img.width,img.height)*f.s, cx=f.ox+crop.cx*img.width*f.s, cy=f.oy+crop.cy*img.height*f.s, rx=crop.r*m, ry=rx*crop.ar;
   cc.save();cc.fillStyle='rgba(0,0,0,.55)';cc.beginPath();cc.rect(0,0,600,600);cc.moveTo(cx+rx,cy);cc.ellipse(cx,cy,rx,ry,0,0,Math.PI*2,true);cc.closePath();cc.fill('evenodd');
   cc.strokeStyle='#ffd43b';cc.lineWidth=5;cc.setLineDash([14,10]);cc.beginPath();cc.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);cc.stroke();cc.restore();
+  if(!kp)return;[['le','눈','#4dabf7'],['re','눈','#4dabf7'],['mo','입','#e8384f']].forEach(([k,t,col])=>{const x=f.ox+kp[k].x*img.width*f.s,y=f.oy+kp[k].y*img.height*f.s;
+    cc.fillStyle=col;cc.strokeStyle='#fff';cc.lineWidth=4;cc.beginPath();cc.arc(x,y,13,0,7);cc.fill();cc.stroke();cc.fillStyle='#fff';cc.font='bold 15px Jua, sans-serif';cc.textAlign='center';cc.textBaseline='middle';cc.fillText(t,x,y+1)});
 }
 let drag=null;
-cropCv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:crop.cx,cy:crop.cy};cropCv.setPointerCapture(e.pointerId)});
+cropCv.addEventListener('pointerdown',e=>{if(!img)return;const r=cropCv.getBoundingClientRect(),k=600/r.width,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k,f=imgFit();
+  let dot=null;if(kp)for(const n of ['le','re','mo']){const x=f.ox+kp[n].x*img.width*f.s,y=f.oy+kp[n].y*img.height*f.s;if(Math.hypot(px-x,py-y)<34)dot=n}
+  drag={x:e.clientX,y:e.clientY,cx:crop.cx,cy:crop.cy,dot,kp0:kp&&JSON.parse(JSON.stringify(kp))};cropCv.setPointerCapture(e.pointerId)});
 cropCv.addEventListener('pointermove',e=>{if(!drag||!img)return;const f=imgFit(),k=600/cropCv.clientWidth;
-  crop.cx=clamp(drag.cx+(e.clientX-drag.x)*k/(img.width*f.s),0,1);crop.cy=clamp(drag.cy+(e.clientY-drag.y)*k/(img.height*f.s),0,1);drawCrop()});
+  const dx=(e.clientX-drag.x)*k/(img.width*f.s),dy=(e.clientY-drag.y)*k/(img.height*f.s);
+  if(drag.dot){kp[drag.dot].x=clamp(drag.kp0[drag.dot].x+dx,0,1);kp[drag.dot].y=clamp(drag.kp0[drag.dot].y+dy,0,1);kpSet=true;drawCrop();return}
+  crop.cx=clamp(drag.cx+dx,0,1);crop.cy=clamp(drag.cy+dy,0,1);if(!kpSet&&kp)for(const n in kp){kp[n].x=drag.kp0[n].x+dx;kp[n].y=drag.kp0[n].y+dy}drawCrop()});
 cropCv.addEventListener('pointerup',()=>drag=null);
-$('cropSize').oninput=e=>{crop.r=+e.target.value;drawCrop()};
+$('cropSize').oninput=e=>{crop.r=+e.target.value;if(!kpSet)defaultKp();drawCrop()};
 $('cropAr').oninput=e=>{crop.ar=+e.target.value;drawCrop()};
 $('photoBtn').onclick=()=>$('photoIn').click();
 $('photoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();
-  im.onload=()=>{img=im;crop={cx:.5,cy:.42,r:.22,ar:FR};$('cropSize').value=crop.r;$('cropAr').value=crop.ar;$('cropScr').classList.remove('hide');$('cropMsg').textContent='얼굴 찾는 중…';drawCrop();detectFace()};im.src=u;e.target.value=''};
+  im.onload=()=>{img=im;crop={cx:.5,cy:.42,r:.22,ar:FR};kpSet=false;defaultKp();$('cropSize').value=crop.r;$('cropAr').value=crop.ar;$('cropScr').classList.remove('hide');$('cropMsg').textContent='얼굴 찾는 중…';drawCrop();detectFace()};im.src=u;e.target.value=''};
 let detector=null;
 async function detectFace(){
   try{
@@ -162,14 +212,16 @@ async function detectFace(){
     if(!d)throw 0;
     const b=d.boundingBox, m=Math.max(img.width,img.height);
     crop.cx=(b.originX+b.width/2)/img.width;crop.cy=(b.originY+b.height*.42)/img.height;crop.r=b.width*.6/m;
-    $('cropSize').value=crop.r;drawCrop();$('cropMsg').textContent='얼굴 찾았어요! 필요하면 살짝 맞춰주세요';
+    const K=d.keypoints||[];if(K.length>=4){const eyes=[K[0],K[1]].sort((a,b)=>a.x-b.x);kp={le:{x:eyes[0].x,y:eyes[0].y},re:{x:eyes[1].x,y:eyes[1].y},mo:{x:K[3].x,y:K[3].y}};kpSet=true}else defaultKp();
+    $('cropSize').value=crop.r;drawCrop();$('cropMsg').textContent='얼굴 찾았어요! 틀과 눈·입 점을 확인해 주세요';
   }catch(err){$('cropMsg').textContent='얼굴을 직접 맞춰주세요';}
 }
 $('cropCancel').onclick=()=>$('cropScr').classList.add('hide');
 $('cropOk').onclick=()=>{
   const m=Math.max(img.width,img.height), rx=crop.r*m, ry=rx*crop.ar, cx=crop.cx*img.width, cy=crop.cy*img.height;
-  const c=faceCv.getContext('2d');c.clearRect(0,0,FW,FH);c.save();
+  const c=faceBase.getContext('2d');c.clearRect(0,0,FW,FH);c.save();
   c.drawImage(img,cx-rx,cy-ry,rx*2,ry*2,0,0,FW,FH);
+  const map=p=>({x:(p.x*img.width-(cx-rx))/(2*rx)*FW,y:(p.y*img.height-(cy-ry))/(2*ry)*FH});if(kp)feats={le:map(kp.le),re:map(kp.re),mo:map(kp.mo)};
   c.globalCompositeOperation='destination-in';c.translate(FW/2,FH/2);c.scale(1,FR);
   const g=c.createRadialGradient(0,0,FW*.4,0,0,FW/2);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(-FW,-FH,FW*2,FH*2);c.restore();
   const px=c.getImageData(FW*.3,FH*.55,FW*.4,FH*.18).data;let r=0,gg=0,b=0,n=0;
@@ -314,7 +366,7 @@ const head=new THREE.Group();scene.add(head);
 const HR=.44;
 const skullGeo=new THREE.SphereGeometry(HR,40,30);jaw(skullGeo);const skull=new THREE.Mesh(skullGeo,skinMat);skull.castShadow=true;skull.userData.part='head';head.add(skull);hitMeshes.push(skull);
 [-1,1].forEach(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.09,12,8),skinMat);e.scale.set(.5,1,.8);e.position.set(s*HR*.97,.02,0);head.add(e)});
-const faceTex=new THREE.CanvasTexture(faceCv);faceTex.encoding=THREE.sRGBEncoding;
+faceTex=new THREE.CanvasTexture(faceCv);faceTex.encoding=THREE.sRGBEncoding;
 const capGeo=new THREE.SphereGeometry(HR*1.006,64,48,Math.PI/2-1.45,2.9,.12,2.85);
 const capBase=capGeo.attributes.position.array.slice();
 let faceAr=FR;
@@ -358,7 +410,7 @@ function step(){
 }
 function impulse(i,v,spread=0){const pt=P[i];pt.o.addScaledVector(v,-DT);if(spread)CON.forEach(([a,b])=>{if(a===i)P[b].o.addScaledVector(v,-DT*spread);if(b===i)P[a].o.addScaledVector(v,-DT*spread)})}
 let lastThud=0;
-function onHeadThud(sp){const now=performance.now();if(now-lastThud<500||sp<2)return;lastThud=now;sfx('thud');shakeCam(.12);if(state==='play'){addPain(3,'쿵!',P[I.H].p)}}
+function onHeadThud(sp){const now=performance.now();if(now-lastThud<500||sp<2)return;lastThud=now;sfx('thud');if(state==='play')setExpr('dizzy',1.2);shakeCam(.12);if(state==='play'){addPain(3,'쿵!',P[I.H].p)}}
 
 /* ---------- 게임 상태 ---------- */
 const MAXP=150;let state='menu', pain=0, shown=0, tStart=0, tEnd=0, counts={cactus:0,trip:0,hammer:0}, tool='cactus', combo={n:0,t:0}, bubbles=[], friendName='내 친구', camShake=0;
@@ -376,7 +428,7 @@ function doCactus(hit){
   animTool(toolCactus,pt.clone().addScaledVector(dir,-1.2),pt.clone().addScaledVector(dir,-.05),dir,'poke',.13);
   setTimeout(()=>{sfx('poke');const part=hit.object.userData.part, isButt=part==='butt';
     const near=nearestPt(pt);impulse(near,dir.clone().multiplyScalar(isButt?3:2).add(new V3(0,isButt?2.5:1,0)),.5);
-    ch.stagger=.35;ch.hopT=isButt?.55:0;ch.holdT=1.3;ch.hold.copy(pt);ch.squish=1;shakeCam(.05);
+    ch.stagger=.35;ch.hopT=isButt?.55:0;ch.holdT=1.3;ch.hold.copy(pt);ch.squish=1;setExpr('ouch',.8);shakeCam(.05);
     stickNeedles(hit);reactVoice();const n=isButt?9:part==='head'?7:6;addPain(n+(combo.n>=3?2:0),isButt?'엉덩이!!':OUCH[Math.random()*OUCH.length|0],P[I.H].p,isButt);
     if(ch.mode==='stand'){ch.tx=clamp(ch.x+(pt.x<ch.x?1:-1)*rnd(.8,1.5),-1.5,1.5);ch.speed=1.8}},130);
 }
@@ -385,7 +437,7 @@ function doHammer(hit){
 }
 let hammerAnim=null;
 function hammerHit(pt){
-  const isHead=nearestPt(pt)===I.H;sfx('squeak');if(isHead)sfx('bonk');ch.squish=isHead?1.6:.6;ch.stagger=.25;impulse(nearestPt(pt),new V3(0,-3,0),.4);shakeCam(.06);
+  const isHead=nearestPt(pt)===I.H;sfx('squeak');if(isHead)sfx('bonk');ch.squish=isHead?1.6:.6;setExpr(isHead?'dizzy':'ouch',isHead?1:.7);ch.stagger=.25;impulse(nearestPt(pt),new V3(0,-3,0),.4);shakeCam(.06);
   if(isHead&&bumps.length<5){const b=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshStandardMaterial({color:'#f08a8a',roughness:.5}));const l=head.worldToLocal(pt.clone()).normalize().multiplyScalar(HR*.97);b.position.copy(l);b.scale.setScalar(.1);head.add(b);bumps.push(b)}
   reactVoice();addPain(isHead?7:4,isHead?'혹 났잖아!!':OUCH[Math.random()*OUCH.length|0],P[I.H].p);
 }
@@ -394,7 +446,7 @@ function doTrip(){
   if(tripAnim)return;counts.trip++;const fx=(P[I.lF].p.x+P[I.rF].p.x)/2, fz=(P[I.lF].p.z+P[I.rF].p.z)/2;const side=Math.random()<.5?-1:1;
   shoe.visible=true;shoe.scale.x=side;tripAnim={t:0,side,fx,fz,hit:false};sfx('whoosh');
 }
-function tripHit(side){
+function tripHit(side){setExpr('ouch',1.6);
   if(ch.mode==='stand'){
     [I.lF,I.rF,I.lK,I.rK].forEach(i=>impulse(i,new V3(side*6,1.5,rnd(-1,1)),0));
     [I.H,I.N,I.lS,I.rS].forEach(i=>impulse(i,new V3(-side*1.5,0,rnd(-.6,.6)),0));
@@ -446,7 +498,7 @@ $('saveBtn').onclick=()=>{if(!vidBlob){toast('이 브라우저에선 영상 녹�
   try{const a=document.createElement('a');a.href=URL.createObjectURL(vidBlob);a.download=vidName();document.body.appendChild(a);a.click();a.remove();toast('저장했어요! 안 되면 영상을 길게 눌러 저장하세요')}catch(e){toast('영상을 길게 눌러 저장해 주세요')}};
 
 /* ---------- 흐름 ---------- */
-function resetChar(){
+function resetChar(){exprT=0;renderFace('normal',true);
   P.forEach((pt,i)=>{pt.p.set(...POSE[NAMES[i]]);pt.o.copy(pt.p)});Object.assign(ch,{x:0,z:0,yaw:0,tx:0,phase:0,walkT:0,hopT:0,holdT:0,mode:'stand',modeT:0,stagger:0,speed:.9,squish:0});
   bumps.forEach(b=>head.remove(b));bumps.length=0;needles.forEach(n=>n.parent&&n.parent.remove(n));needles.length=0;bubbles=[];
 }
@@ -459,7 +511,7 @@ $('goBtn').onclick=async()=>{
 };
 $('againBtn').onclick=()=>{$('vid').pause();$('endScr').classList.add('hide');$('startScr').classList.remove('hide');state='menu';resetChar()};
 async function ko(){
-  state='ko';tEnd=performance.now();ch.mode='fall';ch.modeT=-99;sfx('ko');setTimeout(()=>say('cry'),350);pushBubble('엉엉 그만해…',P[I.H].p,true);$('bar').classList.add('hide');
+  state='ko';tEnd=performance.now();setExpr('cry',999);ch.mode='fall';ch.modeT=-99;sfx('ko');setTimeout(()=>say('cry'),350);pushBubble('엉엉 그만해…',P[I.H].p,true);$('bar').classList.add('hide');
   setTimeout(async()=>{
     const b=await stopRec();state='end';
     $('endTitle').textContent=`${friendName} KO!`;
@@ -486,6 +538,7 @@ function syncMeshes(){
   feet.forEach(([i,m])=>{m.position.copy(P[i].p);m.position.y-=.01;m.position.addScaledVector(fwd,.05);m.quaternion.setFromRotationMatrix(M)});
 }
 function updateChar(dt){
+  if(exprT>0)exprT-=dt;else renderFace(idleExpr());
   ch.modeT+=dt;ch.stagger=Math.max(0,ch.stagger-dt);ch.hopT=Math.max(0,ch.hopT-dt);ch.holdT=Math.max(0,ch.holdT-dt);ch.squish*=Math.pow(.02,dt);ch.shake=pain>MAXP*.6?1:0;
   bumps.forEach(b=>{b.scale.setScalar(Math.min(1,b.scale.x+dt*4))});
   if(ch.mode==='fall'&&ch.modeT>2.2&&state==='play'){ch.mode='getup';ch.modeT=0;ch.x=P[I.P].p.x;ch.z=clamp(P[I.P].p.z,-1,1);pushBubble(OUCH[Math.random()*OUCH.length|0],P[I.H].p)}
