@@ -518,7 +518,7 @@ function tripHit(side){setExpr('ouch',1.6);
   }else{impulse(I.P,new V3(side*3,2,0),.6);sfx('poke');reactVoice();addPain(5,'아 쫌!!',P[I.H].p)}
 }
 function nearestPt(v){let b=0,bd=1e9;P.forEach((pt,i)=>{const d=pt.p.distanceTo(v)-(i===I.H?.35:0);if(d<bd){bd=d;b=i}});return b}
-const needleGeo=new THREE.ConeGeometry(.008,.07,4);needleGeo.translate(0,.035-.014,0);const needleMat=new THREE.MeshBasicMaterial({color:'#fff7c2'});
+const needleGeo=new THREE.ConeGeometry(.012,.1,4);needleGeo.translate(0,.05-.02,0);const needleMat=new THREE.MeshBasicMaterial({color:'#fff7c2'});
 function prepNeedles(hit){
   const parent=hit.object===skull||hit.object===cap?head:hit.object===butt?butt:hit.object.userData.obj||hit.object;
   parent.updateWorldMatrix(true,false);hit.object.updateWorldMatrix(true,false);
