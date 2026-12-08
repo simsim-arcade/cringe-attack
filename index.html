@@ -202,7 +202,7 @@ function tickFace(dt){let ch=0;for(const k in tgtP){const v=curP[k]+(tgtP[k]-cur
 let exprT=0;function setExpr(ex,dur){renderFace(ex);exprT=dur}
 
 drawDefaultFace();
-function showFacePrev(ar=FR){renderFace('normal',true);const p=$('facePrev');p.innerHTML='';p.style.background=skinColor;const c=document.createElement('canvas');c.width=FW;c.height=FH;c.getContext('2d').drawImage(faceCv,0,0);c.style.objectFit=hasPhoto?'cover':'contain';p.appendChild(c)}
+function showFacePrev(ar=FR){renderFace('normal',true);const p=$('facePrev');p.innerHTML='';p.style.background=skinColor;p.style.width=hasPhoto?'120px':'';p.style.height=hasPhoto?(120*ar|0)+'px':'';const c=document.createElement('canvas');c.width=FW;c.height=FH;c.getContext('2d').drawImage(faceCv,0,0);c.style.objectFit=hasPhoto?'cover':'contain';p.appendChild(c)}
 showFacePrev();
 
 let img=null, crop={cx:.5,cy:.45,r:.25,ar:FR}, kp=null, kpSet=false;
