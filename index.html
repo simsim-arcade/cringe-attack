@@ -82,7 +82,7 @@ video{width:100%;max-height:46vh;border:3px solid #222;border-radius:14px;backgr
     <div class="card">
       <p class="sub" id="cropMsg">얼굴 찾는 중…</p>
       <canvas id="cropCv" width="600" height="600"></canvas>
-      <p class="note">틀을 끌어서 얼굴에 맞추고, 파란 점은 눈, 빨간 점은 양쪽 입꼬리에 맞춰 주세요. 맞을 때 표정이 여기서 바뀌어요</p>
+      <p class="note">틀을 끌어서 얼굴에 맞추고, 파란 점은 눈, 빨간 점은 양쪽 입꼬리, ↕ 점은 아랫입술 끝에 맞춰 입 타원을 잡아 주세요. 맞을 때 표정이 여기서 바뀌어요</p>
       <label class="sl">크기<input type="range" id="cropSize" min="0.05" max="0.7" step="0.005" value="0.25"></label>
       <label class="sl">모양 <small>둥글게 ↔ 길쭉하게</small><input type="range" id="cropAr" min="1" max="1.7" step="0.01" value="1.35"></label>
       <div class="row"><button class="btn" id="cropCancel">취소</button><button class="btn go" id="cropOk">이 얼굴로!</button></div>
@@ -118,7 +118,7 @@ const FW=400,FH=540,FR=FH/FW;
 let faceCv=document.createElement('canvas');faceCv.width=FW;faceCv.height=FH;
 const faceBase=document.createElement('canvas');faceBase.width=FW;faceBase.height=FH;
 function withMo(F){F.mo={x:(F.ml.x+F.mr.x)/2,y:(F.ml.y+F.mr.y)/2};return F}
-let feats=withMo({le:{x:140,y:240},re:{x:260,y:240},ml:{x:168,y:360},mr:{x:232,y:360}}), faceTex=null;
+let feats=withMo({le:{x:140,y:240},re:{x:260,y:240},ml:{x:168,y:360},mr:{x:232,y:360},mh:20}), faceTex=null;
 let skinColor='#f2c9a0', hasPhoto=false;
 function drawDefaultFace(){
   const c=faceBase.getContext('2d');c.clearRect(0,0,FW,FH);c.fillStyle='#f2c9a0';c.fillRect(0,0,FW,FH);
@@ -128,10 +128,10 @@ function drawDefaultFace(){
   c.beginPath();c.moveTo(105,190);c.lineTo(170,200);c.moveTo(295,190);c.lineTo(230,200);c.stroke();
   c.fillStyle='rgba(240,110,110,.45)';[110,290].forEach(x=>{c.beginPath();c.ellipse(x,300,34,20,0,0,7);c.fill()});
   c.strokeStyle='#8a3b2a';c.lineWidth=9;c.beginPath();c.moveTo(165,355);c.quadraticCurveTo(200,380,235,355);c.stroke();
-  skinColor='#f2c9a0';hasPhoto=false;feats=withMo({le:{x:140,y:240},re:{x:260,y:240},ml:{x:168,y:360},mr:{x:232,y:360}});renderFace('normal',true);
+  skinColor='#f2c9a0';hasPhoto=false;feats=withMo({le:{x:140,y:240},re:{x:260,y:240},ml:{x:168,y:360},mr:{x:232,y:360},mh:20});renderFace('normal',true);
 }
-const EXPR={normal:{s:0,b:0,u:0,c:0,w:0,o:0,p:0,f:0,g:0,n:0,gl:0},sad1:{s:.2,b:0,u:.7,c:.7,w:0,o:0,p:.3,f:.1,g:.35,n:0},sad2:{s:.65,b:0,u:1,c:1,w:.2,o:0,p:.7,f:.35,g:.6,n:.4},
-  ouch:{s:1,b:1,u:0,c:.8,w:.8,o:.35,p:0,f:.4,g:1,n:1},dizzy:{s:.55,b:.4,u:.4,c:.5,w:.2,o:.6,p:0,f:.25,g:.4,n:.3},cry:{s:1,b:0,u:1.1,c:1.2,w:.5,o:.3,p:.9,f:.5,g:.9,n:.8}};
+const EXPR={normal:{s:0,b:0,u:0,c:0,w:0,o:0,p:0,f:0,g:0,n:0,gl:0,cl:0},sad1:{s:.2,b:0,u:.7,c:.7,w:0,o:0,p:.3,f:.1,g:.35,n:0,cl:.35},sad2:{s:.65,b:0,u:1,c:1,w:.2,o:0,p:.7,f:.35,g:.6,n:.4,cl:.7},
+  ouch:{s:1,b:1,u:0,c:.8,w:.6,o:0,p:.3,f:.4,g:1,n:1,cl:1},dizzy:{s:.55,b:.4,u:.4,c:.5,w:.2,o:.6,p:0,f:.25,g:.4,n:.3},cry:{s:1,b:0,u:1.1,c:1.2,w:.5,o:0,p:.9,f:.5,g:.9,n:.8,cl:.85}};
 let curP={...EXPR.normal}, tgtP={...EXPR.normal}, curExprName='normal';
 const GX=28,GY=38;
 function noseOf(F){const mx=(F.le.x+F.re.x)/2,my=(F.le.y+F.re.y)/2;return{x:mx+(F.mo.x-mx)*.62,y:my+(F.mo.y-my)*.62}}
@@ -153,6 +153,8 @@ function disp(x,y,P){
     const k2=ax<1.5?(ax<=1?ax:1-(ax-1)/.5):0;dx+=Math.sign(x-mo.x)*d*.06*P.w*k2*v}
   const mk=plat(x,y,mo.x,mo.y,hw*1.05,d*.3);dy+=(y-mo.y)*.7*P.o*mk;
   dy-=d*.08*P.p*bump(x,y,mo.x,mo.y+d*.3,d*.32,d*.22);
+  if(P.cl>.001){const mh=Math.max(4,feats.mh||d*.15),t=clamp((x-ml.x)/((mr.x-ml.x)||1),0,1),ly=ml.y+(mr.y-ml.y)*t;
+    dy+=(ly-y)*.93*Math.min(1,P.cl)*plat(x,y,mo.x,ly,hw*1.12,mh*1.45);dx+=(mo.x-x)*.06*P.cl*plat(x,y,mo.x,mo.y,hw*1.2,mh*1.5)}
   const top=Math.min(le.y,re.y)-d*.5, m=clamp((y-top)/(d*.12),0,1);
   return[dx*m,dy*m];
 }
@@ -204,7 +206,7 @@ function showFacePrev(ar=FR){renderFace('normal',true);const p=$('facePrev');p.i
 showFacePrev();
 
 let img=null, crop={cx:.5,cy:.45,r:.25,ar:FR}, kp=null, kpSet=false;
-function defaultKp(){const m=Math.max(img.width,img.height),rx=crop.r*m,ry=rx*crop.ar,cx=crop.cx*img.width,cy=crop.cy*img.height;kp={le:{x:(cx-rx*.38)/img.width,y:(cy-ry*.08)/img.height},re:{x:(cx+rx*.38)/img.width,y:(cy-ry*.08)/img.height},ml:{x:(cx-rx*.28)/img.width,y:(cy+ry*.42)/img.height},mr:{x:(cx+rx*.28)/img.width,y:(cy+ry*.42)/img.height}}}
+function defaultKp(){const m=Math.max(img.width,img.height),rx=crop.r*m,ry=rx*crop.ar,cx=crop.cx*img.width,cy=crop.cy*img.height;kp={le:{x:(cx-rx*.38)/img.width,y:(cy-ry*.08)/img.height},re:{x:(cx+rx*.38)/img.width,y:(cy-ry*.08)/img.height},ml:{x:(cx-rx*.28)/img.width,y:(cy+ry*.42)/img.height},mr:{x:(cx+rx*.28)/img.width,y:(cy+ry*.42)/img.height},mh:ry*.13/img.height}}
 const cropCv=$('cropCv'), cc=cropCv.getContext('2d');
 function imgFit(){const s=Math.min(600/img.width,600/img.height);return{s,ox:(600-img.width*s)/2,oy:(600-img.height*s)/2}}
 function drawCrop(){
@@ -212,17 +214,21 @@ function drawCrop(){
   const m=Math.max(img.width,img.height)*f.s, cx=f.ox+crop.cx*img.width*f.s, cy=f.oy+crop.cy*img.height*f.s, rx=crop.r*m, ry=rx*crop.ar;
   cc.save();cc.fillStyle='rgba(0,0,0,.55)';cc.beginPath();cc.rect(0,0,600,600);cc.moveTo(cx+rx,cy);cc.ellipse(cx,cy,rx,ry,0,0,Math.PI*2,true);cc.closePath();cc.fill('evenodd');
   cc.strokeStyle='#ffd43b';cc.lineWidth=5;cc.setLineDash([14,10]);cc.beginPath();cc.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);cc.stroke();cc.restore();
-  if(!kp)return;[['le','눈','#4dabf7'],['re','눈','#4dabf7'],['ml','입','#e8384f'],['mr','입','#e8384f']].forEach(([k,t,col])=>{const x=f.ox+kp[k].x*img.width*f.s,y=f.oy+kp[k].y*img.height*f.s;
-    cc.fillStyle=col;cc.strokeStyle='#fff';cc.lineWidth=4;cc.beginPath();cc.arc(x,y,13,0,7);cc.fill();cc.stroke();cc.fillStyle='#fff';cc.font='bold 15px Jua, sans-serif';cc.textAlign='center';cc.textBaseline='middle';cc.fillText(t,x,y+1)});
+  if(!kp)return;{const P=n=>({x:f.ox+kp[n].x*img.width*f.s,y:f.oy+kp[n].y*img.height*f.s}),a=P('ml'),b=P('mr'),cxm=(a.x+b.x)/2,cym=(a.y+b.y)/2,rxm=Math.hypot(b.x-a.x,b.y-a.y)/2,rym=kp.mh*img.height*f.s;
+    cc.save();cc.strokeStyle='#e8384f';cc.lineWidth=3;cc.setLineDash([8,6]);cc.beginPath();cc.ellipse(cxm,cym,Math.max(2,rxm),Math.max(2,rym),Math.atan2(b.y-a.y,b.x-a.x),0,Math.PI*2);cc.stroke();cc.restore();
+    kp.mb={x:(kp.ml.x+kp.mr.x)/2,y:(kp.ml.y+kp.mr.y)/2+kp.mh}}
+  [['le','눈','#4dabf7'],['re','눈','#4dabf7'],['ml','입','#e8384f'],['mr','입','#e8384f'],['mb','↕','#e8384f']].forEach(([k,t,col])=>{const x=f.ox+kp[k].x*img.width*f.s,y=f.oy+kp[k].y*img.height*f.s;
+    cc.fillStyle=col;cc.strokeStyle='#fff';cc.lineWidth=4;cc.beginPath();cc.arc(x,y,11,0,7);cc.fill();cc.stroke();cc.fillStyle='#fff';cc.font='bold 13px Jua, sans-serif';cc.textAlign='center';cc.textBaseline='middle';cc.fillText(t,x,y+1)});
 }
 let drag=null;
 cropCv.addEventListener('pointerdown',e=>{if(!img)return;const r=cropCv.getBoundingClientRect(),k=600/r.width,px=(e.clientX-r.left)*k,py=(e.clientY-r.top)*k,f=imgFit();
-  let dot=null;if(kp)for(const n of ['le','re','ml','mr']){const x=f.ox+kp[n].x*img.width*f.s,y=f.oy+kp[n].y*img.height*f.s;if(Math.hypot(px-x,py-y)<34)dot=n}
+  let dot=null;if(kp)for(const n of ['le','re','ml','mr','mb']){const x=f.ox+kp[n].x*img.width*f.s,y=f.oy+kp[n].y*img.height*f.s;if(Math.hypot(px-x,py-y)<34)dot=n}
   drag={x:e.clientX,y:e.clientY,cx:crop.cx,cy:crop.cy,dot,kp0:kp&&JSON.parse(JSON.stringify(kp))};cropCv.setPointerCapture(e.pointerId)});
 cropCv.addEventListener('pointermove',e=>{if(!drag||!img)return;const f=imgFit(),k=600/cropCv.clientWidth;
   const dx=(e.clientX-drag.x)*k/(img.width*f.s),dy=(e.clientY-drag.y)*k/(img.height*f.s);
+  if(drag.dot==='mb'){kp.mh=Math.max(.003,drag.kp0.mh+dy);kpSet=true;drawCrop();return}
   if(drag.dot){kp[drag.dot].x=clamp(drag.kp0[drag.dot].x+dx,0,1);kp[drag.dot].y=clamp(drag.kp0[drag.dot].y+dy,0,1);kpSet=true;drawCrop();return}
-  crop.cx=clamp(drag.cx+dx,0,1);crop.cy=clamp(drag.cy+dy,0,1);if(!kpSet&&kp)for(const n in kp){kp[n].x=drag.kp0[n].x+dx;kp[n].y=drag.kp0[n].y+dy}drawCrop()});
+  crop.cx=clamp(drag.cx+dx,0,1);crop.cy=clamp(drag.cy+dy,0,1);if(!kpSet&&kp)for(const n of ['le','re','ml','mr']){kp[n].x=drag.kp0[n].x+dx;kp[n].y=drag.kp0[n].y+dy}drawCrop()});
 cropCv.addEventListener('pointerup',()=>drag=null);
 $('cropSize').oninput=e=>{crop.r=+e.target.value;if(!kpSet)defaultKp();drawCrop()};
 $('cropAr').oninput=e=>{crop.ar=+e.target.value;drawCrop()};
@@ -241,7 +247,7 @@ async function detectFace(){
     if(!d)throw 0;
     const b=d.boundingBox, m=Math.max(img.width,img.height);
     crop.cx=(b.originX+b.width/2)/img.width;crop.cy=(b.originY+b.height*.42)/img.height;crop.r=b.width*.6/m;
-    const K=d.keypoints||[];if(K.length>=4){const eyes=[K[0],K[1]].sort((a,b)=>a.x-b.x);kp={le:{x:eyes[0].x,y:eyes[0].y},re:{x:eyes[1].x,y:eyes[1].y},ml:{x:K[3].x-(eyes[1].x-eyes[0].x)*.48,y:K[3].y},mr:{x:K[3].x+(eyes[1].x-eyes[0].x)*.48,y:K[3].y}};kpSet=true}else defaultKp();
+    const K=d.keypoints||[];if(K.length>=4){const eyes=[K[0],K[1]].sort((a,b)=>a.x-b.x);kp={le:{x:eyes[0].x,y:eyes[0].y},re:{x:eyes[1].x,y:eyes[1].y},ml:{x:K[3].x-(eyes[1].x-eyes[0].x)*.48,y:K[3].y},mr:{x:K[3].x+(eyes[1].x-eyes[0].x)*.48,y:K[3].y},mh:(eyes[1].x-eyes[0].x)*img.width*.3/img.height};kpSet=true}else defaultKp();
     $('cropSize').value=crop.r;drawCrop();$('cropMsg').textContent='얼굴 찾았어요! 틀과 눈·입 점을 확인해 주세요';
   }catch(err){$('cropMsg').textContent='얼굴을 직접 맞춰주세요';}
 }
@@ -250,7 +256,7 @@ $('cropOk').onclick=()=>{
   const m=Math.max(img.width,img.height), rx=crop.r*m, ry=rx*crop.ar, cx=crop.cx*img.width, cy=crop.cy*img.height;
   const c=faceBase.getContext('2d');c.clearRect(0,0,FW,FH);c.save();
   c.drawImage(img,cx-rx,cy-ry,rx*2,ry*2,0,0,FW,FH);
-  const map=p=>({x:(p.x*img.width-(cx-rx))/(2*rx)*FW,y:(p.y*img.height-(cy-ry))/(2*ry)*FH});if(kp)feats=withMo({le:map(kp.le),re:map(kp.re),ml:map(kp.ml),mr:map(kp.mr)});
+  const map=p=>({x:(p.x*img.width-(cx-rx))/(2*rx)*FW,y:(p.y*img.height-(cy-ry))/(2*ry)*FH});if(kp)feats=withMo({le:map(kp.le),re:map(kp.re),ml:map(kp.ml),mr:map(kp.mr),mh:kp.mh*img.height/(2*ry)*FH});
   c.globalCompositeOperation='destination-in';c.translate(FW/2,FH/2);c.scale(1,FR);
   const g=c.createRadialGradient(0,0,FW*.4,0,0,FW/2);g.addColorStop(0,'#000');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(-FW,-FH,FW*2,FH*2);c.restore();
   const px=c.getImageData(FW*.3,FH*.55,FW*.4,FH*.18).data;let r=0,gg=0,b=0,n=0;
