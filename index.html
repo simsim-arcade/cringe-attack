@@ -25,6 +25,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1d1b19;color:var(--in
 .bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
 .tool{pointer-events:auto;flex:1;max-width:130px;min-height:74px;border:3px solid var(--line);border-radius:18px;background:var(--btn);font:18px Jua,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 0 var(--sh);cursor:pointer}
 .tool svg{width:34px;height:34px}
+#nightBtn{position:absolute;right:12px;top:96px;width:48px;height:48px;border-radius:50%;border:3px solid var(--line);background:var(--btn);box-shadow:0 3px 0 var(--sh);display:grid;place-items:center;padding:0;cursor:pointer}#nightBtn svg{width:26px;height:26px}#nightBtn.on{background:#2b3550}
 .tool.on{background:var(--y);color:#222;transform:translateY(2px);box-shadow:0 2px 0 var(--sh)}
 .scr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--scrim);overflow:auto}
 .card{width:min(420px,100%);background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:22px;padding:22px 20px;box-shadow:0 8px 0 var(--sh);text-align:center}
@@ -55,6 +56,7 @@ video{width:100%;max-height:46vh;border:3px solid var(--line);border-radius:14px
 <body>
 <div id="stage">
   <canvas id="view"></canvas>
+  <button id="nightBtn" aria-label="방 낮/밤 바꾸기"></button>
   <div class="bar hide" id="bar">
     <button class="tool on" data-t="cactus"><svg viewBox="0 0 40 40"><path d="M17 36V8a3 3 0 016 0v28z" fill="#2f9e44" stroke="#222" stroke-width="2"/><path d="M17 22h-5a3 3 0 01-3-3v-6a2 2 0 014 0v5h4M23 18h5v-5a2 2 0 014 0v6a3 3 0 01-3 3h-6" fill="#2f9e44" stroke="#222" stroke-width="2"/><path d="M13 36h14l-2-6H15z" fill="#c4632d" stroke="#222" stroke-width="2"/></svg>선인장</button>
     <button class="tool" data-t="trip"><svg viewBox="0 0 40 40"><path d="M4 26c6 0 9-3 12-8l6 2c2 2 6 3 10 3 3 0 5 2 5 5v2H4z" fill="#fff" stroke="#222" stroke-width="2"/><path d="M4 33h33" stroke="#e8384f" stroke-width="4"/><path d="M10 10l6 8" stroke="#222" stroke-width="2"/></svg>발걸기</button>
@@ -366,17 +368,20 @@ const lamp=new THREE.Group();{const pole=new THREE.Mesh(new THREE.CylinderGeomet
   const foot=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.04,16),new THREE.MeshStandardMaterial({color:'#333'}));foot.position.y=.02;lamp.add(foot);lamp.traverse(o=>o.castShadow=true)}
 lamp.position.set(-1.25,0,-1.75);scene.add(lamp);
 const lampLight=new THREE.PointLight('#ffb35c',0,7,1.6);lampLight.position.set(-1.25,1.7,-1.5);scene.add(lampLight);
-let T={};
-function applyTheme(){const dk=isDark();
+let T={}, night=false;try{night=localStorage.getItem('ouch-night')==='1'}catch(e){}
+const SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="#ffd43b" stroke="#222" stroke-width="1.6"/><g stroke="#222" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></g></svg>',MOON='<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 119.5 4a6.5 6.5 0 0010.5 10.5z" fill="#ffe8a3" stroke="#222" stroke-width="1.6"/></svg>';
+function applyTheme(){const dk=isDark(), nt=night;
   T=dk?{box:'#25221f',ink:'#f3ece0',line:'#0b0a09',track:'#3a3530',dim:'rgba(255,255,255,.6)',mark:'rgba(255,255,255,.35)',bub:'#2c2825',bubInk:'#f3ece0',numStroke:'#1b1917'}
       :{box:'#fff',ink:'#222',line:'#222',track:'#eee',dim:'rgba(0,0,0,.55)',mark:'rgba(0,0,0,.35)',bub:'#fff',bubInk:'#222',numStroke:'#fff'};
-  scene.background.set(dk?'#141725':'#e9dcc6');scene.fog.color.set(dk?'#141725':'#e9dcc6');
-  hemi.color.set(dk?'#8fa3d6':'#fff6e8');hemi.groundColor.set(dk?'#2a2230':'#8a7056');hemi.intensity=dk?.42:.75;
-  sun.color.set(dk?'#9fb4ff':'#fff1dc');sun.intensity=dk?.35:.95;
-  lampLight.intensity=dk?2.2:0;lamp.userData.shade.material.emissiveIntensity=dk?1.1:0;
-  wall.material.map=dk?wallNight:wallDay;wall.material.needsUpdate=true;floor.material.color.set(dk?'#7d6f66':'#ffffff');base.material.color.set(dk?'#3a3f55':'#f4efe6');}
+  scene.background.set(nt?'#141725':'#e9dcc6');scene.fog.color.set(nt?'#141725':'#e9dcc6');
+  hemi.color.set(nt?'#8fa3d6':'#fff6e8');hemi.groundColor.set(nt?'#2a2230':'#8a7056');hemi.intensity=nt?.42:.75;
+  sun.color.set(nt?'#9fb4ff':'#fff1dc');sun.intensity=nt?.35:.95;
+  lampLight.intensity=nt?2.2:0;lamp.userData.shade.material.emissiveIntensity=nt?1.1:0;
+  wall.material.map=nt?wallNight:wallDay;wall.material.needsUpdate=true;floor.material.color.set(nt?'#7d6f66':'#ffffff');base.material.color.set(nt?'#3a3f55':'#f4efe6');
+  const nb=$('nightBtn');if(nb){nb.classList.toggle('on',nt);nb.setAttribute('aria-pressed',nt);nb.title=nt?'방 불 켜기(낮)':'방 불 끄기(밤)';nb.innerHTML=nt?MOON:SUN}}
 applyTheme();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
+$('nightBtn').onclick=()=>{night=!night;try{localStorage.setItem('ouch-night',night?'1':'0')}catch(e){}applyTheme();if(AC)sfx('squeak')};
 new MutationObserver(applyTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 const cactusGreen=new THREE.MeshStandardMaterial({color:'#3a8f3e',roughness:.7});
