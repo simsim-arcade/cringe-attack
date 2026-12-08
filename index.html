@@ -20,6 +20,11 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#1d1b19;color:var(--ink);font-family:Jua,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 #stage{position:fixed;inset:0}
+.lang{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:5;display:inline-flex;align-items:center;border:0;border-radius:999px;background:#ffffff38;padding:3px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;font:13px/1 Jua,sans-serif;color:#fff}
+.lang span{display:inline-block;padding:6px 11px;line-height:1;border-radius:999px;opacity:.7}
+.lang span.on{background:#ff6b1a;color:#fff;opacity:1}
+.lang::before{content:"";position:absolute;inset:-8px -4px}
+.lang:focus-visible{outline:2px solid #ffd43b;outline-offset:2px}
 #view{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gl{display:none}
 .bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:10px 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
@@ -56,25 +61,25 @@ video{width:100%;max-height:46vh;border:3px solid var(--line);border-radius:14px
 <body>
 <div id="stage">
   <canvas id="view"></canvas>
-  <button id="nightBtn" aria-label="방 낮/밤 바꾸기"></button>
+  <button id="nightBtn" data-i18n-aria="night" aria-label="방 낮/밤 바꾸기"></button>
   <div class="bar hide" id="bar">
-    <button class="tool on" data-t="cactus"><svg viewBox="0 0 40 40"><path d="M17 36V8a3 3 0 016 0v28z" fill="#2f9e44" stroke="#222" stroke-width="2"/><path d="M17 22h-5a3 3 0 01-3-3v-6a2 2 0 014 0v5h4M23 18h5v-5a2 2 0 014 0v6a3 3 0 01-3 3h-6" fill="#2f9e44" stroke="#222" stroke-width="2"/><path d="M13 36h14l-2-6H15z" fill="#c4632d" stroke="#222" stroke-width="2"/></svg>선인장</button>
-    <button class="tool" data-t="trip"><svg viewBox="0 0 40 40"><path d="M4 26c6 0 9-3 12-8l6 2c2 2 6 3 10 3 3 0 5 2 5 5v2H4z" fill="#fff" stroke="#222" stroke-width="2"/><path d="M4 33h33" stroke="#e8384f" stroke-width="4"/><path d="M10 10l6 8" stroke="#222" stroke-width="2"/></svg>발걸기</button>
-    <button class="tool" data-t="hammer"><svg viewBox="0 0 40 40"><rect x="6" y="6" width="24" height="12" rx="4" fill="#e8384f" stroke="#222" stroke-width="2"/><rect x="4" y="7" width="4" height="10" rx="2" fill="#ffd43b" stroke="#222" stroke-width="2"/><rect x="28" y="7" width="4" height="10" rx="2" fill="#ffd43b" stroke="#222" stroke-width="2"/><path d="M18 18v18" stroke="#222" stroke-width="5" stroke-linecap="round"/></svg>뿅망치</button>
+    <button class="tool on" data-t="cactus"><svg viewBox="0 0 40 40"><path d="M17 36V8a3 3 0 016 0v28z" fill="#2f9e44" stroke="#222" stroke-width="2"/><path d="M17 22h-5a3 3 0 01-3-3v-6a2 2 0 014 0v5h4M23 18h5v-5a2 2 0 014 0v6a3 3 0 01-3 3h-6" fill="#2f9e44" stroke="#222" stroke-width="2"/><path d="M13 36h14l-2-6H15z" fill="#c4632d" stroke="#222" stroke-width="2"/></svg><span data-i18n="cactus">선인장</span></button>
+    <button class="tool" data-t="trip"><svg viewBox="0 0 40 40"><path d="M4 26c6 0 9-3 12-8l6 2c2 2 6 3 10 3 3 0 5 2 5 5v2H4z" fill="#fff" stroke="#222" stroke-width="2"/><path d="M4 33h33" stroke="#e8384f" stroke-width="4"/><path d="M10 10l6 8" stroke="#222" stroke-width="2"/></svg><span data-i18n="trip">발걸기</span></button>
+    <button class="tool" data-t="hammer"><svg viewBox="0 0 40 40"><rect x="6" y="6" width="24" height="12" rx="4" fill="#e8384f" stroke="#222" stroke-width="2"/><rect x="4" y="7" width="4" height="10" rx="2" fill="#ffd43b" stroke="#222" stroke-width="2"/><rect x="28" y="7" width="4" height="10" rx="2" fill="#ffd43b" stroke="#222" stroke-width="2"/><path d="M18 18v18" stroke="#222" stroke-width="5" stroke-linecap="round"/></svg><span data-i18n="hammer">뿅망치</span></button>
   </div>
 
   <div class="scr" id="startScr">
     <div class="card">
-      <h1>아오! <b>내 친구</b></h1>
-      <p class="sub">친구 얼굴을 붙이고 조잡하게 괴롭혀 보세요</p>
+      <h1 data-i18n-html="h1">아오! <b>내 친구</b></h1>
+      <p class="sub" data-i18n="sub">친구 얼굴을 붙이고 조잡하게 괴롭혀 보세요</p>
       <div class="face" id="facePrev"></div>
-      <p class="credit photoNote">걱정마세요! 사진은 서버에 저장되지 않아요</p>
-      <button class="btn" id="photoBtn">친구 사진 올리기</button>
+      <p class="credit photoNote" data-i18n="photoNote">걱정마세요! 사진은 서버에 저장되지 않아요</p>
+      <button class="btn" id="photoBtn" data-i18n="photoBtn">친구 사진 올리기</button>
       <input type="file" id="photoIn" accept="image/*" class="hide">
-      <input type="text" id="nameIn" maxlength="10" placeholder="친구 이름 (예: 민수)">
-      <label class="sl">목소리 톤 <small>굵게 ↔ 가늘게</small><input type="range" id="toneIn" min="0" max="1" step="0.01" value="0.5"></label>
-      <div class="snd">소리를 켜고 플레이하세요<br>게임을 훨씬 더 재미있게 즐길 수 있어요</div>
-      <button class="btn go" id="goBtn">괴롭히기 시작</button>
+      <input type="text" id="nameIn" maxlength="10" data-i18n-ph="nameIn" placeholder="친구 이름 (예: 민수)">
+      <label class="sl"><span data-i18n="tone">목소리 톤</span> <small data-i18n="toneHint">굵게 ↔ 가늘게</small><input type="range" id="toneIn" min="0" max="1" step="0.01" value="0.5"></label>
+      <div class="snd" data-i18n-html="snd">소리를 켜고 플레이하세요<br>게임을 훨씬 더 재미있게 즐길 수 있어요</div>
+      <button class="btn go" id="goBtn" data-i18n="go">괴롭히기 시작</button>
     </div>
   </div>
 
@@ -82,10 +87,10 @@ video{width:100%;max-height:46vh;border:3px solid var(--line);border-radius:14px
     <div class="card">
       <p class="sub" id="cropMsg">얼굴 찾는 중…</p>
       <canvas id="cropCv" width="600" height="600"></canvas>
-      <p class="note">틀을 끌어서 얼굴에 맞추고, 파란 점은 눈, 빨간 점은 양쪽 입꼬리, ↕ 점은 아랫입술 끝에 맞춰 입 타원을 잡아 주세요. 맞을 때 표정이 여기서 바뀌어요</p>
-      <label class="sl">크기<input type="range" id="cropSize" min="0.05" max="0.7" step="0.005" value="0.25"></label>
-      <label class="sl">모양 <small>둥글게 ↔ 길쭉하게</small><input type="range" id="cropAr" min="1" max="1.7" step="0.01" value="1.35"></label>
-      <div class="row"><button class="btn" id="cropCancel">취소</button><button class="btn go" id="cropOk">이 얼굴로!</button></div>
+      <p class="note" data-i18n="cropNote">틀을 끌어서 얼굴에 맞추고, 파란 점은 눈, 빨간 점은 양쪽 입꼬리, ↕ 점은 아랫입술 끝에 맞춰 입 타원을 잡아 주세요. 맞을 때 표정이 여기서 바뀌어요</p>
+      <label class="sl"><span data-i18n="size">크기</span><input type="range" id="cropSize" min="0.05" max="0.7" step="0.005" value="0.25"></label>
+      <label class="sl"><span data-i18n="shape">모양</span> <small data-i18n="shapeHint">둥글게 ↔ 길쭉하게</small><input type="range" id="cropAr" min="1" max="1.7" step="0.01" value="1.35"></label>
+      <div class="row"><button class="btn" id="cropCancel" data-i18n="cancel">취소</button><button class="btn go" id="cropOk" data-i18n="ok">이 얼굴로!</button></div>
     </div>
   </div>
 
@@ -94,11 +99,12 @@ video{width:100%;max-height:46vh;border:3px solid var(--line);border-radius:14px
       <h1 id="endTitle">KO!</h1>
       <video id="vid" playsinline controls loop muted></video>
       <div class="stats" id="stats"></div>
-      <button class="btn red" id="shareBtn">영상 친구한테 보내기</button>
-      <button class="btn" id="saveBtn">영상 저장하기</button>
-      <button class="btn go" id="againBtn">한 번 더 괴롭히기</button>
+      <button class="btn red" id="shareBtn" data-i18n="share">영상 친구한테 보내기</button>
+      <button class="btn" id="saveBtn" data-i18n="save">영상 저장하기</button>
+      <button class="btn go" id="againBtn" data-i18n="again">한 번 더 괴롭히기</button>
     </div>
   </div>
+  <button class="lang" id="langBtn" type="button" aria-label="Language / 언어"><span data-l="ko">한</span><span data-l="en">EN</span></button>
   <div class="toast hide" id="toast"></div>
 </div>
 <canvas id="gl"></canvas>
@@ -107,6 +113,46 @@ video{width:100%;max-height:46vh;border:3px solid var(--line);border-radius:14px
 <script>
 {
 const $=id=>document.getElementById(id);
+/* ---------- 한/EN ---------- */
+const STR={
+ ko:{title:'아오! 내 친구',h1:'아오! <b>내 친구</b>',sub:'친구 얼굴을 붙이고 조잡하게 괴롭혀 보세요',photoNote:'걱정마세요! 사진은 서버에 저장되지 않아요',photoBtn:'친구 사진 올리기',nameIn:'친구 이름 (예: 민수)',
+  tone:'목소리 톤',toneHint:'굵게 ↔ 가늘게',snd:'소리를 켜고 플레이하세요<br>게임을 훨씬 더 재미있게 즐길 수 있어요',go:'괴롭히기 시작',
+  cropFinding:'얼굴 찾는 중…',cropFound:'얼굴 찾았어요! 틀과 눈·입 점을 확인해 주세요',cropManual:'얼굴을 직접 맞춰주세요',
+  cropNote:'틀을 끌어서 얼굴에 맞추고, 파란 점은 눈, 빨간 점은 양쪽 입꼬리, ↕ 점은 아랫입술 끝에 맞춰 입 타원을 잡아 주세요. 맞을 때 표정이 여기서 바뀌어요',
+  size:'크기',shape:'모양',shapeHint:'둥글게 ↔ 길쭉하게',cancel:'취소',ok:'이 얼굴로!',share:'영상 친구한테 보내기',save:'영상 저장하기',again:'한 번 더 괴롭히기',
+  cactus:'선인장',trip:'발걸기',hammer:'뿅망치',night:'방 낮/밤 바꾸기',dayOn:'방 불 켜기(낮)',nightOn:'방 불 끄기(밤)',eye:'눈',mouth:'입',
+  friend:'내 친구',pain:n=>`${n} 아픔`,sec:t=>`${t}초`,mark:'심심풀이닷컴 · 아오! 내 친구',startToast:n=>`${n}을(를) 아프게 해서 아픔 게이지를 꽉 채우세요!`,
+  stats:(t,c)=>`KO까지 <b>${t}초</b><br>선인장 ${c.cactus}번 · 발걸기 ${c.trip}번 · 뿅망치 ${c.hammer}번`,
+  shareText:(n,t,c)=>`${n} ${t}초 만에 KO ㅋㅋㅋ 선인장 ${c.cactus}번, 발걸기 ${c.trip}번, 뿅망치 ${c.hammer}번`,vid:'아오',
+  noRec:'이 브라우저에선 영상 녹화가 안 돼요',noShare:'여기선 바로 보내기가 막혀 있어요. 영상 저장 후 보내 주세요',saved:'저장했어요! 안 되면 영상을 길게 눌러 저장하세요',holdSave:'영상을 길게 눌러 저장해 주세요',
+  ouch:['아오!','아야!','으악!','아오아오!','왜 그래!!','하지 마~','아 진짜!!','엄마!!','따가워!!'],sad:['흑…','왜 나만…','그만해…','나 집에 갈래…','엄마…','ㅠㅠ','우리 친구 맞지…?'],
+  butt:'엉덩이!!',bump:'혹 났잖아!!',splat:'철퍼덕!!',fall:'으아악!',quit:'아 쫌!!',thud:'쿵!',koCry:'엉엉 그만해…',
+  poster:['참을','인','셋이면','살인을 면한다']},
+ en:{title:'Ouch! My Buddy',h1:'Ouch! <b>My Buddy</b>',sub:'Stick your friend\'s face on and pester them, badly',photoNote:'Don\'t worry! Photos are never saved to a server',photoBtn:'Upload friend\'s photo',nameIn:'Friend\'s name (e.g. Sam)',
+  tone:'Voice tone',toneHint:'deep ↔ squeaky',snd:'Play with the sound on<br>It\'s way more fun that way',go:'Start pestering',
+  cropFinding:'Looking for the face…',cropFound:'Found it! Check the frame and the eye and mouth dots',cropManual:'Please line up the face yourself',
+  cropNote:'Drag the frame onto the face. Put the blue dots on the eyes, the red dots on both mouth corners, and the ↕ dot on the bottom lip to shape the mouth. This is how the face changes when it gets hit',
+  size:'Size',shape:'Shape',shapeHint:'round ↔ long',cancel:'Cancel',ok:'Use this face!',share:'Send video to friend',save:'Save video',again:'Pester again',
+  cactus:'Cactus',trip:'Trip',hammer:'Hammer',night:'Switch room day/night',dayOn:'Lights on (day)',nightOn:'Lights off (night)',eye:'eye',mouth:'lip',
+  friend:'Buddy',pain:n=>`${n}'s pain`,sec:t=>`${t}s`,mark:'SimsimPuri · Ouch! My Buddy',startToast:n=>`Make ${n} hurt until the pain meter is full!`,
+  stats:(t,c)=>`KO in <b>${t}s</b><br>Cactus ${c.cactus} · Trips ${c.trip} · Hammer ${c.hammer}`,
+  shareText:(n,t,c)=>`${n} got KO'd in ${t}s lol. Cactus ${c.cactus}x, trips ${c.trip}x, hammer ${c.hammer}x`,vid:'ouch',
+  noRec:'This browser can\'t record video',noShare:'Sending is blocked here. Save the video and send it instead',saved:'Saved! If not, long-press the video to save it',holdSave:'Long-press the video to save it',
+  ouch:['Ouch!','Ow!','Argh!','Ow ow ow!','Why?!','Stop it~','Seriously!!','Mommy!!','It stings!!'],sad:['sniff…','Why me…','Please stop…','I wanna go home…','Mom…','T_T','We\'re friends, right…?'],
+  butt:'My butt!!',bump:'That\'s a bump!!',splat:'SPLAT!!',fall:'Waaah!',quit:'Quit it!!',thud:'BONK!',koCry:'Waaah, stop it…',
+  poster:['COUNT','TO 3','before you','lose it']}
+};
+let LANG=(()=>{try{const q=new URLSearchParams(location.search).get('lang');if(q)return q.startsWith('ko')?'ko':'en';const v=localStorage.getItem('ouch-lang');if(v)return v}catch(e){}return (navigator.language||'ko').startsWith('ko')?'ko':'en'})();
+const L=k=>STR[LANG][k]??STR.ko[k];const langBtn=$('langBtn');
+let i18nHook=()=>{};
+function applyLang(){document.documentElement.lang=LANG;document.title=L('title');
+ document.querySelectorAll('[data-i18n]').forEach(e=>e.textContent=L(e.dataset.i18n));
+ document.querySelectorAll('[data-i18n-html]').forEach(e=>e.innerHTML=L(e.dataset.i18nHtml));
+ document.querySelectorAll('[data-i18n-ph]').forEach(e=>e.placeholder=L(e.dataset.i18nPh));
+ document.querySelectorAll('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',L(e.dataset.i18nAria)));
+ document.querySelectorAll('#langBtn span').forEach(e=>e.classList.toggle('on',e.dataset.l===LANG));i18nHook()}
+$('langBtn').onclick=()=>{LANG=LANG==='ko'?'en':'ko';try{localStorage.setItem('ouch-lang',LANG)}catch(e){}applyLang()};
+applyLang();
 const V3=THREE.Vector3, rnd=(a,b)=>a+Math.random()*(b-a), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const view=$('view'), vx=view.getContext('2d');
 const toastEl=$('toast');let toastT;
@@ -216,7 +262,7 @@ function drawCrop(){
   if(!kp)return;{const P=n=>({x:f.ox+kp[n].x*img.width*f.s,y:f.oy+kp[n].y*img.height*f.s}),a=P('ml'),b=P('mr'),cxm=(a.x+b.x)/2,cym=(a.y+b.y)/2,rxm=Math.hypot(b.x-a.x,b.y-a.y)/2,rym=kp.mh*img.height*f.s;
     cc.save();cc.strokeStyle='#e8384f';cc.lineWidth=3;cc.setLineDash([8,6]);cc.beginPath();cc.ellipse(cxm,cym,Math.max(2,rxm),Math.max(2,rym),Math.atan2(b.y-a.y,b.x-a.x),0,Math.PI*2);cc.stroke();cc.restore();
     kp.mb={x:(kp.ml.x+kp.mr.x)/2,y:(kp.ml.y+kp.mr.y)/2+kp.mh}}
-  [['le','눈','#4dabf7'],['re','눈','#4dabf7'],['ml','입','#e8384f'],['mr','입','#e8384f'],['mb','↕','#e8384f']].forEach(([k,t,col])=>{const x=f.ox+kp[k].x*img.width*f.s,y=f.oy+kp[k].y*img.height*f.s;
+  [['le',L('eye'),'#4dabf7'],['re',L('eye'),'#4dabf7'],['ml',L('mouth'),'#e8384f'],['mr',L('mouth'),'#e8384f'],['mb','↕','#e8384f']].forEach(([k,t,col])=>{const x=f.ox+kp[k].x*img.width*f.s,y=f.oy+kp[k].y*img.height*f.s;
     cc.fillStyle=col;cc.strokeStyle='#fff';cc.lineWidth=4;cc.beginPath();cc.arc(x,y,11,0,7);cc.fill();cc.stroke();cc.fillStyle='#fff';cc.font='bold 13px Jua, sans-serif';cc.textAlign='center';cc.textBaseline='middle';cc.fillText(t,x,y+1)});
 }
 let drag=null;
@@ -233,7 +279,7 @@ $('cropSize').oninput=e=>{crop.r=+e.target.value;if(!kpSet)defaultKp();drawCrop(
 $('cropAr').oninput=e=>{crop.ar=+e.target.value;drawCrop()};
 $('photoBtn').onclick=()=>$('photoIn').click();
 $('photoIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();
-  im.onload=()=>{img=im;crop={cx:.5,cy:.42,r:.22,ar:FR};kpSet=false;defaultKp();$('cropSize').value=crop.r;$('cropAr').value=crop.ar;$('cropScr').classList.remove('hide');$('cropMsg').textContent='얼굴 찾는 중…';drawCrop();detectFace()};im.src=u;e.target.value=''};
+  im.onload=()=>{img=im;crop={cx:.5,cy:.42,r:.22,ar:FR};kpSet=false;defaultKp();$('cropSize').value=crop.r;$('cropAr').value=crop.ar;$('cropScr').classList.remove('hide');$('cropMsg').textContent=L('cropFinding');drawCrop();detectFace()};im.src=u;e.target.value=''};
 let detector=null;
 async function detectFace(){
   try{
@@ -247,8 +293,8 @@ async function detectFace(){
     const b=d.boundingBox, m=Math.max(img.width,img.height);
     crop.cx=(b.originX+b.width/2)/img.width;crop.cy=(b.originY+b.height*.42)/img.height;crop.r=b.width*.6/m;
     const K=d.keypoints||[];if(K.length>=4){const eyes=[K[0],K[1]].sort((a,b)=>a.x-b.x);kp={le:{x:eyes[0].x,y:eyes[0].y},re:{x:eyes[1].x,y:eyes[1].y},ml:{x:K[3].x-(eyes[1].x-eyes[0].x)*.48,y:K[3].y},mr:{x:K[3].x+(eyes[1].x-eyes[0].x)*.48,y:K[3].y},mh:(eyes[1].x-eyes[0].x)*img.width*.3/img.height};kpSet=true}else defaultKp();
-    $('cropSize').value=crop.r;drawCrop();$('cropMsg').textContent='얼굴 찾았어요! 틀과 눈·입 점을 확인해 주세요';
-  }catch(err){$('cropMsg').textContent='얼굴을 직접 맞춰주세요';}
+    $('cropSize').value=crop.r;drawCrop();$('cropMsg').textContent=L('cropFound');
+  }catch(err){$('cropMsg').textContent=L('cropManual');}
 }
 $('cropCancel').onclick=()=>$('cropScr').classList.add('hide');
 $('cropOk').onclick=()=>{
@@ -339,7 +385,9 @@ const mkWall=(a,b)=>cvTex(256,256,(c,w,h)=>{c.fillStyle=a;c.fillRect(0,0,w,h);c.
 const wallDay=mkWall('#cfe3d4','#bcd6c3'), wallNight=mkWall('#2b3550','#26304a');
 const wall=new THREE.Mesh(new THREE.PlaneGeometry(12,5),new THREE.MeshStandardMaterial({map:wallDay,roughness:.9}));wall.position.set(0,2.5,-2.2);wall.receiveShadow=true;scene.add(wall);
 const base=new THREE.Mesh(new THREE.BoxGeometry(12,.16,.06),new THREE.MeshStandardMaterial({color:'#f4efe6'}));base.position.set(0,.08,-2.17);scene.add(base);
-const poster=new THREE.Mesh(new THREE.PlaneGeometry(1,1.3),new THREE.MeshStandardMaterial({map:cvTex(200,260,(c,w,h)=>{c.fillStyle='#ffd43b';c.fillRect(0,0,w,h);c.fillStyle='#222';c.font='bold 44px Black Han Sans, sans-serif';c.textAlign='center';c.fillText('참을',w/2,95);c.fillText('인',w/2,150);c.font='26px Jua, sans-serif';c.fillText('셋이면',w/2,200);c.fillText('살인을 면한다',w/2,232)})}));
+function posterTex(){const P=L('poster'),en=LANG==='en';return cvTex(200,260,(c,w,h)=>{c.fillStyle='#ffd43b';c.fillRect(0,0,w,h);c.fillStyle='#222';c.font=`bold ${en?40:44}px Black Han Sans, sans-serif`;c.textAlign='center';c.fillText(P[0],w/2,95);c.fillText(P[1],w/2,150);c.font='26px Jua, sans-serif';c.fillText(P[2],w/2,200);c.fillText(P[3],w/2,232)})}
+const poster=new THREE.Mesh(new THREE.PlaneGeometry(1,1.3),new THREE.MeshStandardMaterial({map:posterTex()}));
+{const h0=i18nHook;i18nHook=()=>{h0();const o=poster.material.map;poster.material.map=posterTex();poster.material.needsUpdate=true;o.dispose();applyTheme()}}
 poster.position.set(-1.9,1.9,-2.18);poster.rotation.z=.05;scene.add(poster);
 const sofa=new THREE.Group();const sm=new THREE.MeshStandardMaterial({color:'#5f6fa8',roughness:.85});
 [[2.4,.45,.9,0,.25,0],[2.4,.6,.25,0,.7,-.35],[.25,.6,.9,-1.1,.4,0],[.25,.6,.9,1.1,.4,0]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a[0],a[1],a[2]),sm);m.position.set(a[3],a[4],a[5]);m.castShadow=m.receiveShadow=true;sofa.add(m)});
@@ -359,7 +407,7 @@ function applyTheme(){const dk=isDark(), nt=night;
   sun.color.set(nt?'#9fb4ff':'#fff1dc');sun.intensity=nt?.35:.95;
   lampLight.intensity=nt?2.2:0;lamp.userData.shade.material.emissiveIntensity=nt?1.1:0;
   wall.material.map=nt?wallNight:wallDay;wall.material.needsUpdate=true;floor.material.color.set(nt?'#7d6f66':'#ffffff');base.material.color.set(nt?'#3a3f55':'#f4efe6');
-  const nb=$('nightBtn');if(nb){nb.classList.toggle('on',nt);nb.setAttribute('aria-pressed',nt);nb.title=nt?'방 불 켜기(낮)':'방 불 끄기(밤)';nb.innerHTML=nt?MOON:SUN}}
+  const nb=$('nightBtn');if(nb){nb.classList.toggle('on',nt);nb.setAttribute('aria-pressed',nt);nb.title=nt?L('dayOn'):L('nightOn');nb.innerHTML=nt?MOON:SUN}}
 applyTheme();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 $('nightBtn').onclick=()=>{night=!night;try{localStorage.setItem('ouch-night',night?'1':'0')}catch(e){}applyTheme();if(AC)sfx('squeak')};
@@ -454,17 +502,16 @@ function step(){
 }
 function impulse(i,v,spread=0){const pt=P[i];pt.o.addScaledVector(v,-DT);if(spread)CON.forEach(([a,b])=>{if(a===i)P[b].o.addScaledVector(v,-DT*spread);if(b===i)P[a].o.addScaledVector(v,-DT*spread)})}
 let lastThud=0;
-function onHeadThud(sp){const now=performance.now();if(now-lastThud<500||sp<2)return;lastThud=now;sfx('thud');if(state==='play')setExpr('dizzy',.63);shakeCam(.12);if(state==='play'){addPain(3,'쿵!',P[I.H].p)}}
+function onHeadThud(sp){const now=performance.now();if(now-lastThud<500||sp<2)return;lastThud=now;sfx('thud');if(state==='play')setExpr('dizzy',.63);shakeCam(.12);if(state==='play'){addPain(3,L('thud'),P[I.H].p)}}
 
 /* ---------- 게임 상태 ---------- */
-const MAXP=150;let state='menu', pain=0, shown=0, tStart=0, tEnd=0, counts={cactus:0,trip:0,hammer:0}, tool='cactus', combo={n:0,t:0}, bubbles=[], friendName='내 친구', camShake=0;
+const MAXP=150;let state='menu', pain=0, shown=0, tStart=0, tEnd=0, counts={cactus:0,trip:0,hammer:0}, tool='cactus', combo={n:0,t:0}, bubbles=[], friendName='', camShake=0;
 function shakeCam(a){camShake=Math.max(camShake,a)}
 function addPain(n,text,at,big){pain=Math.min(MAXP,pain+n);pushBubble(text,at,big);floatNum('+'+n,at);if(pain>=MAXP&&state==='play')ko()}
 function proj(v){const p=v.clone().project(cam);return{x:(p.x+1)/2*view.width,y:(1-p.y)/2*view.height}}
 function pushBubble(text,at,big){const s=proj(at),n=bubbles.filter(b=>b.kind==='b').length;if(n>=3)bubbles.splice(bubbles.findIndex(b=>b.kind==='b'),1);bubbles.push({text,x:clamp(s.x+rnd(-30,30)*dpr,110*dpr,view.width-110*dpr),y:Math.max(130*dpr,s.y-70*dpr-Math.min(n,2)*62*dpr),t:0,big,kind:'b',rot:rnd(-.2,.2)})}
 function floatNum(text,at){const s=proj(at);bubbles.push({text,x:s.x+rnd(40,70)*dpr,y:s.y,t:0,kind:'n'})}
-const OUCH0=['아오!','아야!','으악!','아오아오!','왜 그래!!','하지 마~','아 진짜!!','엄마!!','따가워!!'], SAD=['흑…','왜 나만…','그만해…','나 집에 갈래…','엄마…','ㅠㅠ','우리 친구 맞지…?'];
-function ouch(){return Math.random()<(pain/MAXP)*.9?SAD[Math.random()*SAD.length|0]:OUCH0[Math.random()*OUCH0.length|0]}
+function ouch(){const A=L(Math.random()<(pain/MAXP)*.9?'sad':'ouch');return A[Math.random()*A.length|0]}
 function reactVoice(){const r=Math.random();combo.n=(performance.now()-combo.t<900)?combo.n+1:1;combo.t=performance.now();
   if(combo.n>=3){say('aoao',Math.min(4,combo.n-1));return 'aoao'}const k=['ao','aya','euak','ow'][r*4|0];say(k);return k}
 
@@ -474,7 +521,7 @@ function doCactus(hit){
   setTimeout(()=>{sfx('poke');const part=hit.object.userData.part, isButt=part==='butt';
     const near=nearestPt(pt);impulse(near,dir.clone().multiplyScalar(isButt?3:2).add(new V3(0,isButt?2.5:1,0)),.5);
     ch.stagger=.35;ch.hopT=isButt?.55:0;ch.holdT=1.3;ch.hold.copy(pt);ch.squish=1;setExpr('ouch',.4);shakeCam(.05);
-    stickNeedles(pre);reactVoice();const n=isButt?9:part==='head'?7:6;addPain(n+(combo.n>=3?2:0),isButt?'엉덩이!!':ouch(),P[I.H].p,isButt);
+    stickNeedles(pre);reactVoice();const n=isButt?9:part==='head'?7:6;addPain(n+(combo.n>=3?2:0),isButt?L('butt'):ouch(),P[I.H].p,isButt);
     if(ch.mode==='stand'){ch.tx=clamp(ch.x+(pt.x<ch.x?1:-1)*rnd(.8,1.5),-1.5,1.5);ch.speed=1.8}},130);
 }
 function doHammer(hit){
@@ -484,7 +531,7 @@ let hammerAnim=null;
 function hammerHit(pt){
   const isHead=nearestPt(pt)===I.H;sfx('squeak');if(isHead)sfx('bonk');ch.squish=isHead?1.6:.6;setExpr(isHead?'dizzy':'ouch',isHead?.54:.36);ch.stagger=.25;impulse(nearestPt(pt),new V3(0,-3,0),.4);shakeCam(.06);
   if(isHead&&bumps.length<5){const b=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshStandardMaterial({color:'#f08a8a',roughness:.5}));const l=head.worldToLocal(pt.clone()).normalize().multiplyScalar(HR*.97);b.position.copy(l);b.scale.setScalar(.1);head.add(b);bumps.push(b)}
-  reactVoice();addPain(isHead?7:4,isHead?'혹 났잖아!!':ouch(),P[I.H].p);
+  reactVoice();addPain(isHead?7:4,isHead?L('bump'):ouch(),P[I.H].p);
 }
 let tripAnim=null;
 function doTrip(){
@@ -495,8 +542,8 @@ function tripHit(side){setExpr('ouch',.9);
   if(ch.mode==='stand'){
     [I.lF,I.rF,I.lK,I.rK].forEach(i=>impulse(i,new V3(side*6,1.5,rnd(-1,1)),0));
     [I.H,I.N,I.lS,I.rS].forEach(i=>impulse(i,new V3(-side*1.5,0,rnd(-.6,.6)),0));
-    ch.mode='fall';ch.modeT=0;reactVoice();say('euak');addPain(14+(ch.walkT>.5?4:0),ch.walkT>.5?'철퍼덕!!':'으아악!',P[I.H].p,true);shakeCam(.08);
-  }else{impulse(I.P,new V3(side*3,2,0),.6);sfx('poke');reactVoice();addPain(5,'아 쫌!!',P[I.H].p)}
+    ch.mode='fall';ch.modeT=0;reactVoice();say('euak');addPain(14+(ch.walkT>.5?4:0),ch.walkT>.5?L('splat'):L('fall'),P[I.H].p,true);shakeCam(.08);
+  }else{impulse(I.P,new V3(side*3,2,0),.6);sfx('poke');reactVoice();addPain(5,L('quit'),P[I.H].p)}
 }
 function nearestPt(v){let b=0,bd=1e9;P.forEach((pt,i)=>{const d=pt.p.distanceTo(v)-(i===I.H?.35:0);if(d<bd){bd=d;b=i}});return b}
 const needleGeo=new THREE.ConeGeometry(.012,.1,4);needleGeo.translate(0,.05-.02,0);const needleMat=new THREE.MeshBasicMaterial({color:'#fff7c2'});
@@ -539,16 +586,16 @@ function startRec(){
   }catch(e){rec=null}
 }
 function stopRec(){return new Promise(res=>{if(!rec||rec.state==='inactive')return res(null);rec.onstop=()=>{vidBlob=new Blob(recChunks,{type:recMime.split(';')[0]||'video/webm'});res(vidBlob)};rec.stop()})}
-function vidName(){return `아오-${friendName}-KO.${(vidBlob&&vidBlob.type.includes('mp4'))?'mp4':'webm'}`}
+function vidName(){return `${L('vid')}-${friendName}-KO.${(vidBlob&&vidBlob.type.includes('mp4'))?'mp4':'webm'}`}
 $('shareBtn').onclick=async()=>{
-  if(!vidBlob){toast('이 브라우저에선 영상 녹화가 안 돼요');return}
+  if(!vidBlob){toast(L('noRec'));return}
   const file=new File([vidBlob],vidName(),{type:vidBlob.type});
-  const text=`${friendName} ${((tEnd-tStart)/1000).toFixed(1)}초 만에 KO ㅋㅋㅋ 선인장 ${counts.cactus}번, 발걸기 ${counts.trip}번, 뿅망치 ${counts.hammer}번`;
-  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:'아오! 내 친구'});return}throw 0}
-  catch(e){if(e&&e.name==='AbortError')return;toast('여기선 바로 보내기가 막혀 있어요. 영상 저장 후 보내 주세요')}
+  const text=L('shareText')(friendName,((tEnd-tStart)/1000).toFixed(1),counts);
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text,title:L('title')});return}throw 0}
+  catch(e){if(e&&e.name==='AbortError')return;toast(L('noShare'))}
 };
-$('saveBtn').onclick=()=>{if(!vidBlob){toast('이 브라우저에선 영상 녹화가 안 돼요');return}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(vidBlob);a.download=vidName();document.body.appendChild(a);a.click();a.remove();toast('저장했어요! 안 되면 영상을 길게 눌러 저장하세요')}catch(e){toast('영상을 길게 눌러 저장해 주세요')}};
+$('saveBtn').onclick=()=>{if(!vidBlob){toast(L('noRec'));return}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(vidBlob);a.download=vidName();document.body.appendChild(a);a.click();a.remove();toast(L('saved'))}catch(e){toast(L('holdSave'))}};
 
 /* ---------- 흐름 ---------- */
 function resetChar(){exprT=0;renderFace('normal',true);
@@ -557,18 +604,18 @@ function resetChar(){exprT=0;renderFace('normal',true);
 }
 $('goBtn').onclick=async()=>{
   audio();if(AC.state==='suspended')await AC.resume();
-  friendName=($('nameIn').value.trim()||'내 친구').slice(0,10);
+  friendName=($('nameIn').value.trim()||L('friend')).slice(0,10);
   applyLook();resetChar();pain=0;shown=0;counts={cactus:0,trip:0,hammer:0};
   $('startScr').classList.add('hide');$('endScr').classList.add('hide');$('bar').classList.remove('hide');
-  state='play';tStart=performance.now();startRec();toast(`${friendName}을(를) 아프게 해서 아픔 게이지를 꽉 채우세요!`,2400);
+  state='play';tStart=performance.now();startRec();toast(L('startToast')(friendName),2400);
 };
 $('againBtn').onclick=()=>{$('vid').pause();$('endScr').classList.add('hide');$('startScr').classList.remove('hide');state='menu';resetChar()};
 async function ko(){
-  state='ko';tEnd=performance.now();setExpr('cry',999);ch.mode='fall';ch.modeT=-99;sfx('ko');setTimeout(()=>say('cry'),350);pushBubble('엉엉 그만해…',P[I.H].p,true);$('bar').classList.add('hide');
+  state='ko';tEnd=performance.now();setExpr('cry',999);ch.mode='fall';ch.modeT=-99;sfx('ko');setTimeout(()=>say('cry'),350);pushBubble(L('koCry'),P[I.H].p,true);$('bar').classList.add('hide');
   setTimeout(async()=>{
     const b=await stopRec();state='end';
     $('endTitle').textContent=`${friendName} KO!`;
-    $('stats').innerHTML=`KO까지 <b>${((tEnd-tStart)/1000).toFixed(1)}초</b><br>선인장 ${counts.cactus}번 · 발걸기 ${counts.trip}번 · 뿅망치 ${counts.hammer}번`;
+    $('stats').innerHTML=L('stats')(((tEnd-tStart)/1000).toFixed(1),counts);
     const v=$('vid');if(b){v.classList.remove('hide');v.src=URL.createObjectURL(b);v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}else v.classList.add('hide');
     $('endScr').classList.remove('hide');
   },3600);
@@ -620,13 +667,13 @@ function drawHUD(dt){
   if(state==='play'||state==='ko'){
     const bw=Math.min(W-32*s,420*s),bx=(W-bw)/2,by=14*s+(state==='play'?0:0);
     c.fillStyle=T.box;c.strokeStyle=T.line;c.lineWidth=3*s;rr(c,bx,by,bw,54*s,14*s);c.fill();c.stroke();
-    c.fillStyle=T.ink;c.font=`${18*s}px Jua`;c.textAlign='left';c.textBaseline='middle';c.fillText(`${friendName} 아픔`,bx+12*s,by+17*s);
+    c.fillStyle=T.ink;c.font=`${18*s}px Jua`;c.textAlign='left';c.textBaseline='middle';c.fillText(L('pain')(friendName),bx+12*s,by+17*s);
     c.textAlign='right';c.fillText(`${Math.round(shown)} / ${MAXP}`,bx+bw-12*s,by+17*s);
     const gx=bx+10*s,gy=by+30*s,gw=bw-20*s,gh=16*s;c.fillStyle=T.track;rr(c,gx,gy,gw,gh,8*s);c.fill();
     const g=c.createLinearGradient(gx,0,gx+gw,0);g.addColorStop(0,'#ffd43b');g.addColorStop(.6,'#ff922b');g.addColorStop(1,'#e8384f');c.fillStyle=g;rr(c,gx,gy,Math.max(gh,gw*shown/MAXP),gh,8*s);c.fill();
-    const tt=((state==='play'?performance.now():tEnd)-tStart)/1000;c.fillStyle=T.dim;c.font=`${15*s}px Jua`;c.textAlign='center';c.fillText(`${tt.toFixed(1)}초`,W/2,by+70*s);
+    const tt=((state==='play'?performance.now():tEnd)-tStart)/1000;c.fillStyle=T.dim;c.font=`${15*s}px Jua`;c.textAlign='center';c.fillText(L('sec')(tt.toFixed(1)),W/2,by+70*s);
   }
-  if(state!=='menu'){c.font=`${13*s}px Jua`;c.textAlign='right';c.fillStyle=T.mark;c.fillText('심심풀이닷컴 · 아오! 내 친구',W-10*s,H-(state==='play'?100:14)*s)}
+  if(state!=='menu'){c.font=`${13*s}px Jua`;c.textAlign='right';c.fillStyle=T.mark;c.fillText(L('mark'),W-10*s,H-(state==='play'?100:14)*s)}
   bubbles=bubbles.filter(b=>{b.t+=dt;if(b.t>1.3)return false;const a=Math.min(1,(1.3-b.t)*3),pop=Math.min(1,b.t*8),sc=(b.big?1.35:1)*(.6+.4*pop)+(b.t<.12?.3*(1-b.t/.12):0);
     c.save();c.globalAlpha=a;c.translate(b.x,b.y-b.t*40*s);c.rotate(b.rot||0);c.scale(sc,sc);c.textAlign='center';c.textBaseline='middle';
     if(b.kind==='n'){c.font=`${26*s}px 'Black Han Sans'`;c.lineWidth=5*s;c.strokeStyle=T.numStroke;c.strokeText(b.text,0,0);c.fillStyle='#e8384f';c.fillText(b.text,0,0)}
@@ -637,6 +684,7 @@ function drawHUD(dt){
 let last=performance.now(), acc=0;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;acc+=dt;
+  langBtn.classList.toggle('hide',state==='play'||state==='ko');
   if(state==='menu'){ch.walkT=Math.max(0,Math.sin(now/900))*1;ch.phase+=dt*6*ch.walkT;ch.yaw=Math.sin(now/1500)*.4}
   updateChar(dt);updateTools(dt);
   while(acc>=DT){step();acc-=DT}
