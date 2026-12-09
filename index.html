@@ -369,12 +369,12 @@ function say(kind,arg){
 function sfx(kind){
   if(!AC)return;const t=AC.currentTime;
   const nb=(d,type,f,q,g)=>{const s=AC.createBufferSource();s.buffer=noiseBuf(d);const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gg=AC.createGain();gg.gain.setValueAtTime(g,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(gg);gg.connect(master);s.start(t);return fl};
-  const tone=(type,f0,f1,d,g)=>{const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);const gg=AC.createGain();gg.gain.setValueAtTime(g,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gg);gg.connect(master);o.start(t);o.stop(t+d)};
-  if(kind==='poke'){nb(.09,'highpass',2500,1,.6);tone('triangle',900,300,.06,.3);nb(.15,'bandpass',700,3,.35)}
+  const tone=(type,f0,f1,d,g,at=0)=>{const t1=t+at,o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t1);o.frequency.exponentialRampToValueAtTime(f1,t1+d);const gg=AC.createGain();gg.gain.setValueAtTime(g,t1);gg.gain.exponentialRampToValueAtTime(.001,t1+d);o.connect(gg);gg.connect(master);o.start(t1);o.stop(t1+d)};
+  if(kind==='poke'){nb(.09,'highpass',2500,1,.6);tone('triangle',900,300,.06,.3);nb(.15,'bandpass',700,3,.35);tone('square',1700,2500,.035,.07,.02);tone('square',2000,2900,.035,.07,.075)}// 쿡! + 삑삑
   if(kind==='whoosh'){const f=nb(.3,'bandpass',600,1.2,.4);f.frequency.exponentialRampToValueAtTime(2200,t+.25)}
-  if(kind==='squeak'){tone('sine',700,1700,.12,.35);tone('square',1400,2600,.09,.06);nb(.05,'lowpass',900,1,.5)}
-  if(kind==='thud'){tone('sine',110,38,.35,.9);nb(.25,'lowpass',380,1,.9);nb(.08,'bandpass',1500,2,.25)}
-  if(kind==='bonk'){tone('sine',240,90,.18,.6);nb(.1,'lowpass',1200,1,.6)}
+  if(kind==='squeak'){tone('sine',700,1700,.12,.35);tone('sine',950,1900,.07,.3,.13);tone('square',1900,3000,.05,.04,.13);tone('square',1400,2600,.09,.06);nb(.05,'lowpass',900,1,.5)}
+  if(kind==='thud'){tone('sine',110,38,.35,.9);nb(.07,'highpass',1400,1,.55);nb(.25,'lowpass',380,1,.9);nb(.08,'bandpass',1500,2,.25)}
+  if(kind==='bonk'){tone('sine',240,90,.18,.6);tone('sine',1050,820,.05,.3,.01);nb(.1,'lowpass',1200,1,.6)}
   if(kind==='ko'){[0,.18,.36].forEach((d,i)=>{const o=AC.createOscillator();o.type='square';o.frequency.value=[523,392,262][i];const g=AC.createGain();g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.12,t+d+.02);g.gain.linearRampToValueAtTime(0,t+d+.17);o.connect(g);g.connect(master);o.start(t+d);o.stop(t+d+.2)})}
 }
 setTone(+$('toneIn').value);
