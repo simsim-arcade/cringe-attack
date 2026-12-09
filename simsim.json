@@ -1,5 +1,5 @@
 {
-  "title": "아오! 내 친구",
+  "title": "이불킥 대신",
   "description": "친구 얼굴 사진을 올리면 머리 큰 3D 인형에 얼굴이 쏙. 선인장으로 찌르고, 발 걸어 넘어뜨리고, 뿅망치로 혹을 만들어 아픔 게이지를 꽉 채우세요. KO 영상은 친구한테 바로 보내기.",
   "author": "심심풀이 이장님",
   "category": "황당",
@@ -9,10 +9,10 @@
     "zero": false
   },
   "controls": "아래 도구 고르기(선인장·발걸기·뿅망치) → 친구 누르기",
-  "repo": "https://github.com/simsim-arcade/ouch-my-buddy",
+  "repo": "https://github.com/simsim-arcade/cringe-attack",
   "i18n": {
     "en": {
-      "title": "Ouch! My Buddy",
+      "title": "Cringe Attack",
       "description": "Upload your friend's photo and their face lands on a big-headed 3D doll. Poke with a cactus, trip them up, bonk them with a squeaky hammer until the pain meter maxes out, then send the KO video to your friend.",
       "controls": "Pick a tool at the bottom (cactus, trip, squeaky hammer) → tap your friend",
       "author": "The SimsimPuri village chief"
