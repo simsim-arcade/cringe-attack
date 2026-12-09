@@ -336,46 +336,59 @@ function noiseBuf(len){const b=AC.createBuffer(1,AC.sampleRate*len,AC.sampleRate
 const VW={a:[800,1250,2600],o:[500,850,2500],u:[330,800,2300],i:[300,2250,2950],e:[480,1850,2600],eu:[340,1400,2400]};
 let voicePitch=290,fMul=1;
 function setTone(v){voicePitch=130*Math.pow(480/130,v);fMul=Math.pow(voicePitch/290,.3)}
-function vox(seq,{amp=.5,trem=0,cut=false}={}){
-  if(!AC)return;const t0=AC.currentTime+.01;let tot=seq.reduce((s,x)=>s+x[1],0);
+const SPD=.78,EXAG=1.7;// 경박함: SPD 작을수록 빨리 말함, EXAG 클수록 음 높낮이가 크게 출렁임
+function vox(seq,{amp=.5,trem=0,cut=false,flip=false,hic=false}={}){
+  if(!AC)return;const t0=AC.currentTime+.01;seq=seq.map(([v,d,p])=>[v,d*SPD,1+(p-1)*EXAG]);let tot=seq.reduce((s,x)=>s+x[1],0);
   const o1=AC.createOscillator(),o2=AC.createOscillator();o1.type='sawtooth';o2.type='square';
   const src=AC.createGain();src.gain.value=.7;const s2=AC.createGain();s2.gain.value=.12;o1.connect(src);o2.connect(s2);
   const nz=AC.createBufferSource();nz.buffer=noiseBuf(tot+.2);const nzg=AC.createGain();nzg.gain.setValueAtTime(.35,t0);nzg.gain.linearRampToValueAtTime(.06,t0+.08);nz.connect(nzg);
   const env=AC.createGain();env.gain.setValueAtTime(0,t0);env.gain.linearRampToValueAtTime(amp,t0+.015);
   const fs=[0,1,2].map(i=>{const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=[7,11,14][i];const g=AC.createGain();g.gain.value=[1,.7,.35][i];
     src.connect(f);s2.connect(f);nzg.connect(f);f.connect(g);g.connect(env);return f});
-  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=rnd(5.5,7.5);lg.gain.value=voicePitch*.035;lfo.connect(lg);lg.connect(o1.frequency);lg.connect(o2.frequency);
+  const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=rnd(9,12);lg.gain.value=voicePitch*.05;lfo.connect(lg);lg.connect(o1.frequency);lg.connect(o2.frequency);
   let t=t0;const base=voicePitch*rnd(.95,1.08);
   o1.frequency.setValueAtTime(base*seq[0][2]*.85,t);o2.frequency.setValueAtTime(base*seq[0][2]*.85*1.005,t);
   seq.forEach(([v,d,p],k)=>{const F=VW[v];
     fs.forEach((f,i)=>{k?f.frequency.linearRampToValueAtTime(F[i]*fMul,t+Math.min(.05,d*.5)):f.frequency.setValueAtTime(F[i]*fMul,t)});
-    o1.frequency.linearRampToValueAtTime(base*p,t+d*.35);o2.frequency.linearRampToValueAtTime(base*p*1.005,t+d*.35);t+=d;});
-  o1.frequency.linearRampToValueAtTime(base*seq.at(-1)[2]*.72,t);o2.frequency.linearRampToValueAtTime(base*seq.at(-1)[2]*.72,t);
+    if(hic&&k){const h=base*p*1.45;o1.frequency.linearRampToValueAtTime(h,t+.025);o2.frequency.linearRampToValueAtTime(h*1.005,t+.025)}
+    o1.frequency.linearRampToValueAtTime(base*p,t+d*.25);o2.frequency.linearRampToValueAtTime(base*p*1.005,t+d*.25);t+=d;});
+  const endP=base*seq.at(-1)[2]*(flip?1.35:.72);o1.frequency.linearRampToValueAtTime(endP,t);o2.frequency.linearRampToValueAtTime(endP,t);
   if(trem){const tl=AC.createOscillator(),tg=AC.createGain();tl.frequency.value=trem;tg.gain.value=amp*.45;tl.connect(tg);tg.connect(env.gain);tl.start(t0);tl.stop(t+.1)}
   env.gain.setValueAtTime(amp,t-(cut?.01:.06));env.gain.linearRampToValueAtTime(0,t+(cut?.02:.05));
   env.connect(master);[o1,o2,lfo].forEach(o=>{o.start(t0);o.stop(t+.1)});nz.start(t0);nz.stop(t+.1);
 }
-const LINES={
-  ao:()=>vox([['a',.11,1.3],['o',.24,1.0]],{amp:.55}),
-  aya:()=>vox([['a',.07,1.25],['i',.05,1.45],['a',.2,1.05]],{amp:.55}),
-  euak:()=>vox([['eu',.1,1.0],['a',.2,1.5]],{amp:.6,cut:true}),
-  aoao:n=>vox(Array.from({length:n*2},(_,i)=>[i%2?'o':'a',i%2?.12:.08,1.15+i*.05]),{amp:.55}),
-  ow:()=>vox([['a',.05,1.1],['u',.28,1.4]],{amp:.6}),
-  cry:()=>vox([['eu',.35,1.2],['a',.45,1.45],['a',.5,1.3],['o',.25,1.15],['u',.6,1.05]],{amp:.5,trem:7})
+const LINES={// [모음, 길이, 음높이] — flip: 끝을 ↗ 올림, hic: 음절 사이 딸꾹 뒤집힘
+  ao:()=>vox([['a',.1,1.35],['o',.22,1.0]],{amp:.55,flip:Math.random()<.5}),
+  aya:()=>vox([['a',.06,1.25],['i',.05,1.55],['a',.06,1.2],['i',.05,1.6],['a',.16,1.1]],{amp:.55,hic:true}),
+  euak:()=>vox([['eu',.08,1.0],['a',.2,1.6]],{amp:.6,cut:true}),
+  kya:()=>vox([['i',.05,1.7],['a',.22,2.0]],{amp:.5,cut:true}),
+  hing:()=>vox([['i',.09,1.5],['eu',.08,1.2],['i',.18,1.6]],{amp:.5,trem:13,flip:true}),
+  aoao:n=>vox(Array.from({length:n*2},(_,i)=>[i%2?'o':'a',i%2?.1:.07,1.15+i*.09]),{amp:.55,hic:true,flip:true}),
+  ow:()=>vox([['a',.05,1.1],['u',.26,1.45]],{amp:.6,flip:true}),
+  cry:()=>vox([['eu',.3,1.2],['a',.35,1.6],['a',.3,1.25],['o',.25,1.5],['a',.3,1.2],['u',.55,1.05]],{amp:.5,trem:11,hic:true})
 };
 function say(kind,arg){
   LINES[kind](arg);
 }
+function boing(f,d,g,up){// 띠요옹 스프링 / up=true면 휘파람처럼 쭉 올라감
+  const t=AC.currentTime,o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(up?f*.5:f*1.6,t);o.frequency.exponentialRampToValueAtTime(up?f*1.6:f*.6,t+d);
+  const v=AC.createOscillator(),vg=AC.createGain();v.frequency.value=up?0:16;vg.gain.setValueAtTime(f*.25,t);vg.gain.exponentialRampToValueAtTime(1,t+d);v.connect(vg);vg.connect(o.frequency);
+  const gg=AC.createGain();gg.gain.setValueAtTime(g,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gg);gg.connect(master);o.start(t);o.stop(t+d);v.start(t);v.stop(t+d)}
 function sfx(kind){
   if(!AC)return;const t=AC.currentTime;
   const nb=(d,type,f,q,g)=>{const s=AC.createBufferSource();s.buffer=noiseBuf(d);const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const gg=AC.createGain();gg.gain.setValueAtTime(g,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(gg);gg.connect(master);s.start(t);return fl};
   const tone=(type,f0,f1,d,g)=>{const o=AC.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);const gg=AC.createGain();gg.gain.setValueAtTime(g,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gg);gg.connect(master);o.start(t);o.stop(t+d)};
-  if(kind==='poke'){nb(.09,'highpass',2500,1,.6);tone('triangle',900,300,.06,.3);nb(.15,'bandpass',700,3,.35)}
+  if(kind==='poke'){nb(.09,'highpass',2500,1,.6);tone('triangle',900,300,.06,.3);nb(.15,'bandpass',700,3,.35);boing(1300,.22,.16,true)}
   if(kind==='whoosh'){const f=nb(.3,'bandpass',600,1.2,.4);f.frequency.exponentialRampToValueAtTime(2200,t+.25)}
-  if(kind==='squeak'){tone('sine',700,1700,.12,.35);tone('square',1400,2600,.09,.06);nb(.05,'lowpass',900,1,.5)}
-  if(kind==='thud'){tone('sine',110,38,.35,.9);nb(.25,'lowpass',380,1,.9);nb(.08,'bandpass',1500,2,.25)}
+  if(kind==='squeak'){tone('sine',700,1700,.12,.35);boing(520,.35,.22);tone('square',1400,2600,.09,.06);nb(.05,'lowpass',900,1,.5)}
+  if(kind==='thud'){tone('sine',110,38,.35,.9);boing(260,.45,.2);nb(.25,'lowpass',380,1,.9);nb(.08,'bandpass',1500,2,.25)}
   if(kind==='bonk'){tone('sine',240,90,.18,.6);nb(.1,'lowpass',1200,1,.6)}
-  if(kind==='ko'){[0,.18,.36].forEach((d,i)=>{const o=AC.createOscillator();o.type='square';o.frequency.value=[523,392,262][i];const g=AC.createGain();g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.12,t+d+.02);g.gain.linearRampToValueAtTime(0,t+d+.17);o.connect(g);g.connect(master);o.start(t+d);o.stop(t+d+.2)})}
+  if(kind==='ko'){// 뿌-뿌-뿌-뿌우우~ (김빠진 트롬본)
+    [[0,392,.2],[.24,370,.2],[.48,349,.2],[.72,330,.9]].forEach(([d,f,l],i)=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(f,t+d);
+      if(i===3){o.frequency.linearRampToValueAtTime(f*.85,t+d+l);const v=AC.createOscillator(),vg=AC.createGain();v.frequency.value=6;vg.gain.value=10;v.connect(vg);vg.connect(o.frequency);v.start(t+d);v.stop(t+d+l)}
+      const lp=AC.createBiquadFilter();lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(400,t+d);lp.frequency.linearRampToValueAtTime(1400,t+d+.08);lp.frequency.linearRampToValueAtTime(500,t+d+l);
+      const g=AC.createGain();g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.16,t+d+.03);g.gain.setValueAtTime(.16,t+d+l-.05);g.gain.linearRampToValueAtTime(0,t+d+l);
+      o.connect(lp);lp.connect(g);g.connect(master);o.start(t+d);o.stop(t+d+l+.02)})}
 }
 setTone(+$('toneIn').value);
 $('toneIn').oninput=e=>setTone(+e.target.value);
@@ -534,7 +547,7 @@ function pushBubble(text,at,big){const s=proj(at),n=bubbles.filter(b=>b.kind==='
 function floatNum(text,at){const s=proj(at);bubbles.push({text,x:s.x+rnd(40,70)*dpr,y:s.y,t:0,kind:'n'})}
 function ouch(){const A=L(Math.random()<(pain/MAXP)*.9?'sad':'ouch');return A[Math.random()*A.length|0]}
 function reactVoice(){const r=Math.random();combo.n=(performance.now()-combo.t<900)?combo.n+1:1;combo.t=performance.now();
-  if(combo.n>=3){say('aoao',Math.min(4,combo.n-1));return 'aoao'}const k=['ao','aya','euak','ow'][r*4|0];say(k);return k}
+  if(combo.n>=3){say('aoao',Math.min(4,combo.n-1));return 'aoao'}const K=['ao','aya','euak','ow','kya','hing'],k=K[r*K.length|0];say(k);return k}
 
 function doCactus(hit){
   counts.cactus++;const pt=hit.point.clone(), dir=pt.clone().sub(cam.position).normalize();const pre=prepNeedles(hit);
