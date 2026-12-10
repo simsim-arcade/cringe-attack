@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>아오! 내 친구</title>
-<meta name="claude:search" content="친구 얼굴 사진을 올리면 머리 큰 3D 인형에 얼굴이 붙고, 선인장으로 찌르고 발을 걸고 뿅망치로 때려서 아픔 점수를 채우는 B급 장난 게임. 흐느적거리는 래그돌 물리와 아파하는 목소리, KO되면 플레이 영상을 친구에게 공유할 수 있다.">
+<title>아오! 얄미워!</title>
+<meta name="claude:search" content="얄미운 사람 얼굴 사진을 올리면 머리 큰 3D 인형에 얼굴이 붙고, 선인장으로 찌르고 발을 걸고 뿅망치로 때려서 아픔 점수를 채우는 B급 장난 게임. 흐느적거리는 래그돌 물리와 아파하는 목소리, KO되면 플레이 영상을 공유할 수 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&display=swap" rel="stylesheet">
 <style>
@@ -77,16 +77,16 @@ video{width:100%;max-height:46vh;border:3px solid var(--line);border-radius:14px
 
   <div class="scr" id="startScr">
     <div class="card">
-      <h1 data-i18n-html="h1">아오! <b>내 친구</b></h1>
-      <p class="sub" data-i18n="sub">친구 얼굴을 붙이고 조잡하게 괴롭혀 보세요</p>
+      <h1 data-i18n-html="h1">아오! <b>얄미워!</b></h1>
+      <p class="sub" data-i18n="sub">얄미운 사람의 얼굴을 넣고 혼내 주세요</p>
       <div class="face" id="facePrev"></div>
       <p class="credit photoNote" data-i18n="photoNote">걱정마세요! 사진은 서버에 저장되지 않아요</p>
-      <button class="btn" id="photoBtn" data-i18n="photoBtn">친구 사진 올리기</button>
+      <button class="btn" id="photoBtn" data-i18n="photoBtn">얄미운 사람 사진 올리기</button>
       <input type="file" id="photoIn" accept="image/*" class="hide">
-      <input type="text" id="nameIn" maxlength="10" data-i18n-ph="nameIn" placeholder="친구 이름 (예: 민수)">
+      <input type="text" id="nameIn" maxlength="10" data-i18n-ph="nameIn" placeholder="얄미운 사람 이름 (예: 내 동생)">
       <label class="sl"><span data-i18n="tone">목소리 톤</span> <small data-i18n="toneHint">굵게 ↔ 가늘게</small><input type="range" id="toneIn" min="0" max="1" step="0.01" value="0.75"></label>
       <div class="snd" data-i18n-html="snd">소리를 켜고 플레이하세요<br>게임을 훨씬 더 재미있게 즐길 수 있어요</div>
-      <button class="btn go" id="goBtn" data-i18n="go">괴롭히기 시작</button>
+      <button class="btn go" id="goBtn" data-i18n="go">혼내주기 시작</button>
     </div>
   </div>
 
@@ -106,9 +106,9 @@ video{width:100%;max-height:46vh;border:3px solid var(--line);border-radius:14px
       <h1 id="endTitle">KO!</h1>
       <video id="vid" playsinline controls loop muted></video>
       <div class="stats" id="stats"></div>
-      <button class="btn red" id="shareBtn" data-i18n="share">영상 친구한테 보내기</button>
+      <button class="btn red" id="shareBtn" data-i18n="share">영상 보내기</button>
       <button class="btn" id="saveBtn" data-i18n="save">영상 저장하기</button>
-      <button class="btn go" id="againBtn" data-i18n="again">한 번 더 괴롭히기</button>
+      <button class="btn go" id="againBtn" data-i18n="again">한 번 더 혼내주기</button>
     </div>
   </div>
   <button class="lang" id="langBtn" type="button" aria-label="Language / 언어"><span data-l="ko">한</span><span data-l="en">EN</span></button>
@@ -122,30 +122,30 @@ video{width:100%;max-height:46vh;border:3px solid var(--line);border-radius:14px
 const $=id=>document.getElementById(id);
 /* ---------- 한/EN ---------- */
 const STR={
- ko:{title:'아오! 내 친구',h1:'아오! <b>내 친구</b>',sub:'친구 얼굴을 붙이고 조잡하게 괴롭혀 보세요',photoNote:'걱정마세요! 사진은 서버에 저장되지 않아요',photoBtn:'친구 사진 올리기',nameIn:'친구 이름 (예: 민수)',
-  tone:'목소리 톤',toneHint:'굵게 ↔ 가늘게',snd:'소리를 켜고 플레이하세요<br>게임을 훨씬 더 재미있게 즐길 수 있어요',go:'괴롭히기 시작',
+ ko:{title:'아오! 얄미워!',h1:'아오! <b>얄미워!</b>',sub:'얄미운 사람의 얼굴을 넣고 혼내 주세요',photoNote:'걱정마세요! 사진은 서버에 저장되지 않아요',photoBtn:'얄미운 사람 사진 올리기',nameIn:'얄미운 사람 이름 (예: 내 동생)',
+  tone:'목소리 톤',toneHint:'굵게 ↔ 가늘게',snd:'소리를 켜고 플레이하세요<br>게임을 훨씬 더 재미있게 즐길 수 있어요',go:'혼내주기 시작',
   cropFinding:'얼굴 찾는 중…',cropFound:'얼굴 찾았어요! 틀과 눈·입 점을 확인해 주세요',cropManual:'얼굴을 직접 맞춰주세요',
   cropNote:'틀을 끌어서 얼굴에 맞추고, 파란 점은 눈, 빨간 점은 양쪽 입꼬리, ↕ 점은 아랫입술 끝에 맞춰 입 타원을 잡아 주세요. 맞을 때 표정이 여기서 바뀌어요',
-  size:'크기',shape:'모양',shapeHint:'둥글게 ↔ 길쭉하게',cancel:'취소',ok:'이 얼굴로!',share:'영상 친구한테 보내기',save:'영상 저장하기',again:'한 번 더 괴롭히기',
+  size:'크기',shape:'모양',shapeHint:'둥글게 ↔ 길쭉하게',cancel:'취소',ok:'이 얼굴로!',share:'영상 보내기',save:'영상 저장하기',again:'한 번 더 혼내주기',
   cactus:'선인장',trip:'발걸기',hammer:'뿅망치',night:'방 낮/밤 바꾸기',cam:'카메라 얼굴 따라가기',camOn:'카메라가 얼굴을 따라가요',camOff:'카메라 고정',dayOn:'방 불 켜기(낮)',nightOn:'방 불 끄기(밤)',eye:'눈',mouth:'입',
-  friend:'내 친구',pain:n=>`${n} 아픔`,sec:t=>`${t}초`,mark:'심심풀이닷컴 · 아오! 내 친구',startToast:n=>`${n}을(를) 아프게 해서 아픔 게이지를 꽉 채우세요!`,
+  friend:'얄미운 사람',pain:n=>`${n} 아픔`,sec:t=>`${t}초`,mark:'심심풀이닷컴 · 아오! 얄미워!',startToast:n=>`${n}을(를) 아프게 해서 아픔 게이지를 꽉 채우세요!`,
   stats:(t,c)=>`KO까지 <b>${t}초</b><br>선인장 ${c.cactus}번 · 발걸기 ${c.trip}번 · 뿅망치 ${c.hammer}번`,
-  shareText:(n,t,c)=>`${n} ${t}초 만에 KO ㅋㅋㅋ 선인장 ${c.cactus}번, 발걸기 ${c.trip}번, 뿅망치 ${c.hammer}번`,vid:'아오',
+  shareText:(n,t,c)=>`${n} ${t}초 만에 KO ㅋㅋㅋ 속 시원하다! 선인장 ${c.cactus}번, 발걸기 ${c.trip}번, 뿅망치 ${c.hammer}번`,vid:'아오얄미워',
   noRec:'이 브라우저에선 영상 녹화가 안 돼요',noShare:'여기선 바로 보내기가 막혀 있어요. 영상 저장 후 보내 주세요',saved:'저장했어요! 안 되면 영상을 길게 눌러 저장하세요',holdSave:'영상을 길게 눌러 저장해 주세요',
-  ouch:['아오!','아야!','으악!','아오아오!','왜 그래!!','하지 마~','아 진짜!!','엄마!!','따가워!!'],sad:['흑…','왜 나만…','그만해…','나 집에 갈래…','엄마…','ㅠㅠ','우리 친구 맞지…?'],
+  ouch:['아오!','아야!','으악!','아오아오!','왜 그래!!','하지 마~','아 진짜!!','엄마!!','따가워!!'],sad:['흑…','왜 나만…','그만해…','나 집에 갈래…','엄마…','ㅠㅠ','내가 뭘 했다고…'],
   butt:'엉덩이!!',bump:'혹 났잖아!!',splat:'철퍼덕!!',fall:'으아악!',quit:'아 쫌!!',thud:'쿵!',koCry:'엉엉 그만해…',
   poster:['참을','인','셋이면','살인을 면한다']},
- en:{title:'Ouch! My Buddy',h1:'Ouch! <b>My Buddy</b>',sub:'Stick your friend\'s face on and pester them, badly',photoNote:'Don\'t worry! Photos are never saved to a server',photoBtn:'Upload friend\'s photo',nameIn:'Friend\'s name (e.g. Sam)',
+ en:{title:'Ugh! So Annoying',h1:'Ugh! <b>So Annoying</b>',sub:'Put an annoying person\'s face on and pester them, badly',photoNote:'Don\'t worry! Photos are never saved to a server',photoBtn:'Upload their photo',nameIn:'Their name (e.g. my brother)',
   tone:'Voice tone',toneHint:'deep ↔ squeaky',snd:'Play with the sound on<br>It\'s way more fun that way',go:'Start pestering',
   cropFinding:'Looking for the face…',cropFound:'Found it! Check the frame and the eye and mouth dots',cropManual:'Please line up the face yourself',
   cropNote:'Drag the frame onto the face. Put the blue dots on the eyes, the red dots on both mouth corners, and the ↕ dot on the bottom lip to shape the mouth. This is how the face changes when it gets hit',
-  size:'Size',shape:'Shape',shapeHint:'round ↔ long',cancel:'Cancel',ok:'Use this face!',share:'Send video to friend',save:'Save video',again:'Pester again',
+  size:'Size',shape:'Shape',shapeHint:'round ↔ long',cancel:'Cancel',ok:'Use this face!',share:'Send video',save:'Save video',again:'Pester again',
   cactus:'Cactus',trip:'Trip',hammer:'Hammer',night:'Switch room day/night',cam:'Camera follows the face',camOn:'Camera follows the face',camOff:'Fixed camera',dayOn:'Lights on (day)',nightOn:'Lights off (night)',eye:'eye',mouth:'lip',
-  friend:'Buddy',pain:n=>`${n}'s pain`,sec:t=>`${t}s`,mark:'SimsimPuri · Ouch! My Buddy',startToast:n=>`Make ${n} hurt until the pain meter is full!`,
+  friend:'The Pest',pain:n=>`${n}'s pain`,sec:t=>`${t}s`,mark:'SimsimPuri · Ugh! So Annoying',startToast:n=>`Make ${n} hurt until the pain meter is full!`,
   stats:(t,c)=>`KO in <b>${t}s</b><br>Cactus ${c.cactus} · Trips ${c.trip} · Hammer ${c.hammer}`,
-  shareText:(n,t,c)=>`${n} got KO'd in ${t}s lol. Cactus ${c.cactus}x, trips ${c.trip}x, hammer ${c.hammer}x`,vid:'ouch',
+  shareText:(n,t,c)=>`${n} got KO'd in ${t}s lol. So satisfying! Cactus ${c.cactus}x, trips ${c.trip}x, hammer ${c.hammer}x`,vid:'ugh-so-annoying',
   noRec:'This browser can\'t record video',noShare:'Sending is blocked here. Save the video and send it instead',saved:'Saved! If not, long-press the video to save it',holdSave:'Long-press the video to save it',
-  ouch:['Ouch!','Ow!','Argh!','Ow ow ow!','Why?!','Stop it~','Seriously!!','Mommy!!','It stings!!'],sad:['sniff…','Why me…','Please stop…','I wanna go home…','Mom…','T_T','We\'re friends, right…?'],
+  ouch:['Ouch!','Ow!','Argh!','Ow ow ow!','Why?!','Stop it~','Seriously!!','Mommy!!','It stings!!'],sad:['sniff…','Why me…','Please stop…','I wanna go home…','Mom…','T_T','What did I even do…?'],
   butt:'My butt!!',bump:'That\'s a bump!!',splat:'SPLAT!!',fall:'Waaah!',quit:'Quit it!!',thud:'BONK!',koCry:'Waaah, stop it…',
   poster:['COUNT','TO 3','before you','lose it']}
 };
